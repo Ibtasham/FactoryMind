@@ -45,10 +45,12 @@ const VALID_SPA_ROUTES = [
   'decision-lab',
   'line-balance',
   'spc',
+  'energy',
   'research',
   'ledger',
   'brief',
   'reports',
+  'data-management',
   'settings',
 ];
 

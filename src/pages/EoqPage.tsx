@@ -273,7 +273,7 @@ export const EoqPage: React.FC = () => {
           >
             <div className="space-y-3">
               {tiers.map((t, i) => (
-                <div key={i} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end pb-2.5 sm:pb-0 border-b sm:border-b-0 border-slate-100 dark:border-slate-800 last:border-b-0">
+                <div key={i} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end pb-2.5 sm:pb-0 border-b sm:border-b-0 border-slate-100 dark:border-slate-700/55 last:border-b-0">
                   <div className="sm:col-span-5">
                     <Field label={i === 0 ? 'Min qty' : `Tier ${i + 1} min qty`}>
                       <Input
@@ -344,7 +344,7 @@ export const EoqPage: React.FC = () => {
                         className={`rounded-lg border p-3 space-y-1.5 text-xs ${
                           isBest
                             ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50/60 dark:bg-emerald-950/30'
-                            : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40'
+                            : 'border-slate-200 dark:border-slate-700/55 bg-slate-50/50 dark:bg-[#131d2f]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2 font-mono">
@@ -352,12 +352,12 @@ export const EoqPage: React.FC = () => {
                             Min {fmtInt(r.minQty)} units ({fmtNum(r.discountPct, 1)}% off)
                           </span>
                           {isBest && (
-                            <span className="text-[11px] font-sans font-semibold text-emerald-700 dark:text-emerald-400">
+                            <span className="text-[11px] font-sans font-semibold text-[var(--fm-success)]">
                               Optimal
                             </span>
                           )}
                         </div>
-                        <div className="grid grid-cols-3 gap-2 text-[11px] font-mono tabular-nums pt-1 border-t border-slate-200/70 dark:border-slate-800">
+                        <div className="grid grid-cols-3 gap-2 text-[11px] font-mono tabular-nums pt-1 border-t border-slate-200/70 dark:border-slate-700/55">
                           <div>
                             <span className="block font-sans text-slate-600 dark:text-slate-300">Unit price</span>
                             <span>{fmtMoney(r.price, 2)}</span>
@@ -379,7 +379,7 @@ export const EoqPage: React.FC = () => {
                 <div className="hidden md:block overflow-x-auto -mx-4 px-4">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-600 dark:text-slate-300">
+                      <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-600 dark:text-slate-300">
                         <th scope="col" className="pb-2 font-medium">Min qty</th>
                         <th scope="col" className="pb-2 font-medium text-right">Discount</th>
                         <th scope="col" className="pb-2 font-medium text-right">Unit price</th>
@@ -398,7 +398,7 @@ export const EoqPage: React.FC = () => {
                           >
                             <td className="py-2.5 pr-3 font-mono tabular-nums">
                               {fmtInt(r.minQty)}
-                              {isBest && <span className="ml-2 text-emerald-700 dark:text-emerald-400">Optimal</span>}
+                              {isBest && <span className="ml-2 text-[var(--fm-success)]">Optimal</span>}
                             </td>
                             <td className="py-2.5 pr-3 text-right font-mono tabular-nums">{fmtNum(r.discountPct, 1)}%</td>
                             <td className="py-2.5 pr-3 text-right font-mono tabular-nums">{fmtMoney(r.price, 2)}</td>

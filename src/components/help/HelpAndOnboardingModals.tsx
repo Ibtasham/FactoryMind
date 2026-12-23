@@ -121,7 +121,7 @@ export const HelpCenterModal: React.FC<{
                     className={`rounded-lg border p-3.5 space-y-1.5 ${
                       highlighted
                         ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60'
+                        : 'border-slate-200 dark:border-slate-700/55 bg-slate-50/70 dark:bg-[#131d2f]'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -166,10 +166,10 @@ export const HelpCenterModal: React.FC<{
             {assumptionsList.map((spec) => (
               <article
                 key={spec.id}
-                className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3.5 space-y-2"
+                className="rounded-lg border border-slate-200 dark:border-slate-700/55 bg-slate-50/70 dark:bg-[#131d2f] p-3.5 space-y-2"
               >
                 <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">{spec.title}</div>
-                <div className="font-mono text-[11px] text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-900 px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-800 overflow-x-auto">
+                <div className="font-mono text-[11px] text-slate-800 dark:text-slate-200 bg-white dark:bg-[#19263a] px-2.5 py-1.5 rounded border border-slate-200 dark:border-slate-700/55 overflow-x-auto">
                   {spec.formula}
                 </div>
                 <div className="text-[11px] text-slate-600 dark:text-slate-300">
@@ -180,7 +180,7 @@ export const HelpCenterModal: React.FC<{
                     <li key={a}>{a}</li>
                   ))}
                 </ul>
-                <div className="text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                <div className="text-[11px] font-medium text-[var(--fm-warning)]">
                   Caveat: {spec.caveats}
                 </div>
               </article>
@@ -230,7 +230,7 @@ export const GuidedOnboardingModal: React.FC<{
           </div>
         </div>
 
-        <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg">
+        <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-700/55 rounded-lg">
           {ONBOARDING_STEPS.map((step, idx) => {
             const done = completedIds.includes(step.id);
             return (
@@ -243,7 +243,7 @@ export const GuidedOnboardingModal: React.FC<{
                     className="mt-0.5 text-[var(--accent)] cursor-pointer shrink-0"
                   >
                     {done ? (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                      <CheckCircle2 className="h-4 w-4 text-[var(--fm-success)]" />
                     ) : (
                       <Circle className="h-4 w-4 text-slate-400 dark:text-slate-500" />
                     )}
@@ -274,7 +274,7 @@ export const GuidedOnboardingModal: React.FC<{
           })}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-700/55">
           <Button
             size="sm"
             variant="ghost"
@@ -350,7 +350,7 @@ export const ActionHistoryModal: React.FC<{
           </div>
 
           {visibleEntries.length ? (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg max-h-[52vh] overflow-y-auto">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-700/55 rounded-lg max-h-[52vh] overflow-y-auto">
               {visibleEntries.map((entry) => (
                 <div key={entry.id} className="px-3.5 py-2.5 flex items-start justify-between gap-3 text-xs">
                   <div className="flex items-start gap-2.5 min-w-0">

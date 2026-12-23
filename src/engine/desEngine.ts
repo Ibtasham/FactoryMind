@@ -284,6 +284,10 @@ export interface DesConfig {
   laborRatePerHour?: number;
   /** WIP holding cost per unit-hour. */
   wipHoldingCostPerJobHour?: number;
+  /** Capture chronological state-transition log for replication 0 (default false). */
+  captureEventLog?: boolean;
+  /** Maximum number of captured state transitions when captureEventLog is true (default 600). */
+  maxEventLogEntries?: number;
   stations: DesStationSpec[];
   routes: DesRouteSpec[];
   orders?: DesOrderSpec[];
@@ -392,6 +396,57 @@ export interface DesTimelineSample {
   stationQueues: number[];
 }
 
+export type DesTransitionCategory =
+  | 'arrival'
+  | 'dispatch'
+  | 'routing'
+  | 'reliability'
+  | 'material'
+  | 'shift'
+  | 'system';
+
+export type DesTransitionEventType =
+  | 'warmup_end'
+  | 'order_release'
+  | 'open_arrival'
+  | 'staged'
+  | 'queued'
+  | 'setup_start'
+  | 'process_start'
+  | 'process_done'
+  | 'blocked'
+  | 'unblocked'
+  | 'rework'
+  | 'scrap'
+  | 'completed'
+  | 'machine_fail'
+  | 'repair_done'
+  | 'pm_start'
+  | 'pm_done'
+  | 'material_wait'
+  | 'material_reorder'
+  | 'material_arrival'
+  | 'shift_end'
+  | 'shift_start';
+
+export interface DesTransitionLogEntry {
+  seq: number;
+  timeMin: number;
+  category: DesTransitionCategory;
+  eventType: DesTransitionEventType;
+  stationId?: string;
+  stationName?: string;
+  machineIdx?: number;
+  jobId?: number;
+  orderId?: string;
+  sku?: string;
+  fromState?: string;
+  toState: string;
+  queueLen?: number;
+  wip: number;
+  detail: string;
+}
+
 export interface DesResult {
   valid: boolean;
   reason: string;
@@ -451,6 +506,8 @@ export interface DesResult {
   orders: DesOrderTelemetry[];
   materials: DesMaterialTelemetry[];
   timeline: DesTimelineSample[];
+  eventLog: DesTransitionLogEntry[];
+  eventLogTruncated: boolean;
 }
 
 export interface DesExperimentPoint {
@@ -1025,6 +1082,8 @@ function buildInvalidDesResult(cfg: DesConfig, reason: string): DesResult {
     orders: [],
     materials: [],
     timeline: [],
+    eventLog: [],
+    eventLogTruncated: false,
   };
 }
 
@@ -1137,6 +1196,10 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
   }));
 
   let sampleTimeline: DesTimelineSample[] = [];
+  const captureLog = Boolean(cfg.captureEventLog);
+  const maxLogEntries = Math.max(20, Math.min(2500, Math.round(cfg.maxEventLogEntries ?? 600)));
+  let sampleEventLog: DesTransitionLogEntry[] = [];
+  let sampleEventLogTruncated = false;
 
   for (let rep = 0; rep < reps; rep++) {
     const rnd = mulberry32((baseSeed + Math.imul(rep + 1, 0x9e3779b1)) >>> 0);
@@ -1147,6 +1210,10 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
         heap.push({ ...ev, seq: seq++ });
       }
     };
+    const recordLog = captureLog && rep === 0;
+    const repEventLog: DesTransitionLogEntry[] = [];
+    let repLogTruncated = false;
+    let logSeq = 0;
 
     let t = 0;
     let working = isWorkingCalendarMinute(0, cfg.calendar);
@@ -1407,6 +1474,22 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
       }
     };
 
+    const emitLog = (
+      entry: Omit<DesTransitionLogEntry, 'seq' | 'wip'> & { wip?: number }
+    ) => {
+      if (!recordLog) return;
+      if (repEventLog.length >= maxLogEntries) {
+        repLogTruncated = true;
+        return;
+      }
+      repEventLog.push({
+        ...entry,
+        seq: ++logSeq,
+        timeMin: Number(entry.timeMin.toFixed(3)),
+        wip: entry.wip ?? wipTotal,
+      });
+    };
+
     const checkReorderMaterials = (now: number) => {
       for (let mi = 0; mi < materials.length; mi++) {
         const mat = materials[mi];
@@ -1417,6 +1500,15 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
           mat.replenishmentOrders++;
           mat.totalOrderedQty += mat.spec.orderQty;
           schedule({ time: now + lt, type: 'material_arrival', materialIdx: mi });
+          emitLog({
+            timeMin: now,
+            category: 'material',
+            eventType: 'material_reorder',
+            sku: mat.spec.sku,
+            fromState: 'BELOW_ROP',
+            toState: 'ON_ORDER',
+            detail: `Triggered replenishment PO for ${mat.spec.orderQty} ${mat.spec.unit} of ${mat.spec.sku} (stock ${mat.stock.toFixed(1)} <= ROP ${mat.spec.rop}, ETA +${lt.toFixed(0)}m)`,
+          });
         }
       }
     };
@@ -1489,10 +1581,24 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
       while (stagingQueue.length > 0 && stations[0].queue.length < entryCap) {
         const j = stagingQueue.shift()!;
         enqueueAtStation(0, j, now);
+        emitLog({
+          timeMin: now,
+          category: 'arrival',
+          eventType: 'queued',
+          stationId: stations[0].spec.id,
+          stationName: stations[0].spec.name,
+          jobId: j.id,
+          orderId: j.orderId,
+          sku: j.sku,
+          fromState: 'STAGED',
+          toState: 'QUEUED',
+          queueLen: stations[0].queue.length,
+          detail: `Job #${j.id} (${j.sku}) moved from order staging into ${stations[0].spec.id} buffer`,
+        });
       }
     };
 
-    const beginMachineProcessing = (si: number, mi: number, now: number) => {
+    const beginMachineProcessing = (si: number, mi: number, now: number, fromPhase: 'IDLE' | 'SETUP' = 'IDLE') => {
       const st = stations[si];
       const m = st.machines[mi];
       const job = m.job!;
@@ -1515,11 +1621,27 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
         machineIdx: mi,
         token: m.eventToken,
       });
+      emitLog({
+        timeMin: now,
+        category: 'dispatch',
+        eventType: 'process_start',
+        stationId: st.spec.id,
+        stationName: st.spec.name,
+        machineIdx: mi,
+        jobId: job.id,
+        orderId: job.orderId,
+        sku: job.sku,
+        fromState: fromPhase,
+        toState: 'BUSY',
+        queueLen: st.queue.length,
+        detail: `${st.spec.id} M${mi + 1} started Job #${job.id} (${job.sku}, cycle ${dur.toFixed(2)}m)`,
+      });
     };
 
     const tryStartStation = (si: number, now: number) => {
       if (!working) return;
       const st = stations[si];
+      const wasWaitingMaterial = st.waitingMaterial;
       st.waitingMaterial = false;
 
       for (let mi = 0; mi < st.machines.length; mi++) {
@@ -1537,6 +1659,23 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
             if (mIdx != null && materials[mIdx].stock < line.qtyPerJob && observing) {
               materials[mIdx].starvationEvents++;
             }
+          }
+          if (!wasWaitingMaterial) {
+            emitLog({
+              timeMin: now,
+              category: 'material',
+              eventType: 'material_wait',
+              stationId: st.spec.id,
+              stationName: st.spec.name,
+              machineIdx: mi,
+              jobId: candidate.id,
+              orderId: candidate.orderId,
+              sku: candidate.sku,
+              fromState: 'IDLE',
+              toState: 'MAT_WAIT',
+              queueLen: st.queue.length,
+              detail: `${st.spec.id} M${mi + 1} waiting on BOM material stock for Job #${candidate.id} (${candidate.sku})`,
+            });
           }
           checkReorderMaterials(now);
           continue;
@@ -1573,8 +1712,23 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
             machineIdx: mi,
             token: m.eventToken,
           });
+          emitLog({
+            timeMin: now,
+            category: 'dispatch',
+            eventType: 'setup_start',
+            stationId: st.spec.id,
+            stationName: st.spec.name,
+            machineIdx: mi,
+            jobId: candidate.id,
+            orderId: candidate.orderId,
+            sku: candidate.sku,
+            fromState: 'IDLE',
+            toState: 'SETUP',
+            queueLen: st.queue.length,
+            detail: `${st.spec.id} M${mi + 1} changeover setup (${baseSetup.toFixed(2)}m) for Job #${candidate.id} (${candidate.sku})`,
+          });
         } else {
-          beginMachineProcessing(si, mi, now);
+          beginMachineProcessing(si, mi, now, 'IDLE');
         }
       }
 
@@ -1600,6 +1754,21 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
               m.phase = 'idle';
               m.blockedTargetStationIdx = -1;
               enqueueAtStation(freedStationIdx, job, now);
+              emitLog({
+                timeMin: now,
+                category: 'routing',
+                eventType: 'unblocked',
+                stationId: st.spec.id,
+                stationName: st.spec.name,
+                machineIdx: mi,
+                jobId: job.id,
+                orderId: job.orderId,
+                sku: job.sku,
+                fromState: 'BLOCKED',
+                toState: 'IDLE',
+                queueLen: stations[freedStationIdx].queue.length,
+                detail: `${st.spec.id} M${mi + 1} cleared backpressure; pushed Job #${job.id} to ${stations[freedStationIdx].spec.id}`,
+              });
               tryStartStation(freedStationIdx, now);
               tryStartStation(si, now);
               wakeBlockedSendersFor(si, now, visited);
@@ -1631,6 +1800,21 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
           scrappedCompleted++;
           if (job.orderIdx >= 0) orders[job.orderIdx].scrappedQty++;
         }
+        emitLog({
+          timeMin: now,
+          category: 'routing',
+          eventType: 'scrap',
+          stationId: st.spec.id,
+          stationName: st.spec.name,
+          machineIdx: mi,
+          jobId: job.id,
+          orderId: job.orderId,
+          sku: job.sku,
+          fromState: 'BUSY',
+          toState: 'SCRAP',
+          queueLen: st.queue.length,
+          detail: `${st.spec.id} M${mi + 1} scrapped Job #${job.id} (${job.sku}) on defect check`,
+        });
         tryStartStation(si, now);
         wakeBlockedSendersFor(si, now);
         return;
@@ -1660,12 +1844,42 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
             m.phase = 'idle';
             m.blockedTargetStationIdx = -1;
             enqueueAtStation(targetSi, job, now);
+            emitLog({
+              timeMin: now,
+              category: 'routing',
+              eventType: 'rework',
+              stationId: st.spec.id,
+              stationName: st.spec.name,
+              machineIdx: mi,
+              jobId: job.id,
+              orderId: job.orderId,
+              sku: job.sku,
+              fromState: 'BUSY',
+              toState: 'REWORK',
+              queueLen: stations[targetSi].queue.length,
+              detail: `${st.spec.id} M${mi + 1} routed Job #${job.id} (${job.sku}) to ${targetStationId} for rework #${job.reworkCount}`,
+            });
             tryStartStation(targetSi, now);
             tryStartStation(si, now);
             if (targetSi !== si) wakeBlockedSendersFor(si, now);
           } else {
             m.phase = 'blocked';
             m.blockedTargetStationIdx = targetSi;
+            emitLog({
+              timeMin: now,
+              category: 'routing',
+              eventType: 'blocked',
+              stationId: st.spec.id,
+              stationName: st.spec.name,
+              machineIdx: mi,
+              jobId: job.id,
+              orderId: job.orderId,
+              sku: job.sku,
+              fromState: 'BUSY',
+              toState: 'BLOCKED',
+              queueLen: stations[targetSi].queue.length,
+              detail: `${st.spec.id} M${mi + 1} blocked trying to return Job #${job.id} to full ${targetStationId} buffer`,
+            });
           }
           return;
         } else {
@@ -1678,6 +1892,21 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
             scrappedCompleted++;
             if (job.orderIdx >= 0) orders[job.orderIdx].scrappedQty++;
           }
+          emitLog({
+            timeMin: now,
+            category: 'routing',
+            eventType: 'scrap',
+            stationId: st.spec.id,
+            stationName: st.spec.name,
+            machineIdx: mi,
+            jobId: job.id,
+            orderId: job.orderId,
+            sku: job.sku,
+            fromState: 'BUSY',
+            toState: 'SCRAP',
+            queueLen: st.queue.length,
+            detail: `${st.spec.id} M${mi + 1} scrapped Job #${job.id} (${job.sku}) after exceeding max rework loops`,
+          });
           tryStartStation(si, now);
           wakeBlockedSendersFor(si, now);
           return;
@@ -1708,6 +1937,21 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
             else ord.tardinessSum += now - job.dueAtMin;
           }
         }
+        emitLog({
+          timeMin: now,
+          category: 'routing',
+          eventType: 'completed',
+          stationId: st.spec.id,
+          stationName: st.spec.name,
+          machineIdx: mi,
+          jobId: job.id,
+          orderId: job.orderId,
+          sku: job.sku,
+          fromState: 'BUSY',
+          toState: 'DONE',
+          queueLen: st.queue.length,
+          detail: `${st.spec.id} M${mi + 1} completed Job #${job.id} (${job.sku}, order ${job.orderId})`,
+        });
         tryStartStation(si, now);
         wakeBlockedSendersFor(si, now);
         return;
@@ -1723,12 +1967,42 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
         m.phase = 'idle';
         m.blockedTargetStationIdx = -1;
         enqueueAtStation(nextSi, job, now);
+        emitLog({
+          timeMin: now,
+          category: 'routing',
+          eventType: 'process_done',
+          stationId: st.spec.id,
+          stationName: st.spec.name,
+          machineIdx: mi,
+          jobId: job.id,
+          orderId: job.orderId,
+          sku: job.sku,
+          fromState: 'BUSY',
+          toState: 'QUEUED_NEXT',
+          queueLen: stations[nextSi].queue.length,
+          detail: `${st.spec.id} M${mi + 1} finished Job #${job.id} -> queued at ${nextStId} (${stations[nextSi].queue.length}/${stations[nextSi].spec.bufferCapacity})`,
+        });
         tryStartStation(nextSi, now);
         tryStartStation(si, now);
         wakeBlockedSendersFor(si, now);
       } else {
         m.phase = 'blocked';
         m.blockedTargetStationIdx = nextSi;
+        emitLog({
+          timeMin: now,
+          category: 'routing',
+          eventType: 'blocked',
+          stationId: st.spec.id,
+          stationName: st.spec.name,
+          machineIdx: mi,
+          jobId: job.id,
+          orderId: job.orderId,
+          sku: job.sku,
+          fromState: 'BUSY',
+          toState: 'BLOCKED',
+          queueLen: stations[nextSi].queue.length,
+          detail: `${st.spec.id} M${mi + 1} blocked on Job #${job.id}: downstream ${nextStId} buffer full (${stations[nextSi].spec.bufferCapacity}/${stations[nextSi].spec.bufferCapacity})`,
+        });
       }
     };
 
@@ -1764,6 +2038,20 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
       const cap = cfg.finiteArrivalGateCap;
       if (cap != null && cap > 0 && stations[0].queue.length >= cap) {
         if (observing) rejectedAtGate++;
+        emitLog({
+          timeMin: now,
+          category: 'arrival',
+          eventType: job.orderIdx >= 0 ? 'order_release' : 'open_arrival',
+          stationId: stations[0].spec.id,
+          stationName: stations[0].spec.name,
+          jobId: job.id,
+          orderId: job.orderId,
+          sku: job.sku,
+          fromState: 'EXTERNAL',
+          toState: 'REJECTED',
+          queueLen: stations[0].queue.length,
+          detail: `Arrival Job #${job.id} (${job.sku}) rejected at finite gate cap (${cap})`,
+        });
         return;
       }
       wipTotal++;
@@ -1774,10 +2062,38 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
 
       if (stations[0].queue.length < stations[0].spec.bufferCapacity) {
         enqueueAtStation(0, job, now);
+        emitLog({
+          timeMin: now,
+          category: 'arrival',
+          eventType: job.orderIdx >= 0 ? 'order_release' : 'open_arrival',
+          stationId: stations[0].spec.id,
+          stationName: stations[0].spec.name,
+          jobId: job.id,
+          orderId: job.orderId,
+          sku: job.sku,
+          fromState: 'EXTERNAL',
+          toState: 'QUEUED',
+          queueLen: stations[0].queue.length,
+          detail: `${job.orderIdx >= 0 ? `Order ${job.orderId}` : 'Open arrival'} released Job #${job.id} (${job.sku}) -> queued at ${stations[0].spec.id}`,
+        });
         tryStartStation(0, now);
       } else {
         // Hold safely in staging until station 0 buffer frees up (ensures zero unrecorded drops)
         stagingQueue.push(job);
+        emitLog({
+          timeMin: now,
+          category: 'arrival',
+          eventType: 'staged',
+          stationId: stations[0].spec.id,
+          stationName: stations[0].spec.name,
+          jobId: job.id,
+          orderId: job.orderId,
+          sku: job.sku,
+          fromState: 'EXTERNAL',
+          toState: 'STAGED',
+          queueLen: stations[0].queue.length,
+          detail: `${job.orderIdx >= 0 ? `Order ${job.orderId}` : 'Open arrival'} Job #${job.id} (${job.sku}) held in staging (entry buffer full)`,
+        });
       }
     };
 
@@ -1847,6 +2163,14 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
           ord.onTimeCount = 0;
           ord.tardinessSum = 0;
         }
+        emitLog({
+          timeMin: t,
+          category: 'system',
+          eventType: 'warmup_end',
+          fromState: 'WARMUP',
+          toState: 'OBSERVING',
+          detail: `Warmup ended at ${(t / 60).toFixed(1)}h; steady-state KPIs & counters reset (WIP=${wipTotal})`,
+        });
         continue;
       }
 
@@ -1878,12 +2202,28 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
           }
         }
         working = false;
+        emitLog({
+          timeMin: t,
+          category: 'shift',
+          eventType: 'shift_end',
+          fromState: 'ON_SHIFT',
+          toState: 'OFF_SHIFT',
+          detail: 'Shift boundary reached — paused active machine & reliability clocks',
+        });
         continue;
       }
 
       if (ev.type === 'shift_start') {
         if (working) continue;
         working = true;
+        emitLog({
+          timeMin: t,
+          category: 'shift',
+          eventType: 'shift_start',
+          fromState: 'OFF_SHIFT',
+          toState: 'ON_SHIFT',
+          detail: 'Shift started — resumed queued & paused machine clocks',
+        });
         for (let si = 0; si < nStations; si++) {
           const st = stations[si];
           for (let mi = 0; mi < st.machines.length; mi++) {
@@ -1978,6 +2318,15 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
         const mat = materials[mi];
         mat.stock += mat.spec.orderQty;
         mat.onOrder = Math.max(0, mat.onOrder - mat.spec.orderQty);
+        emitLog({
+          timeMin: t,
+          category: 'material',
+          eventType: 'material_arrival',
+          sku: mat.spec.sku,
+          fromState: 'ON_ORDER',
+          toState: 'IN_STOCK',
+          detail: `Received +${mat.spec.orderQty} ${mat.spec.unit} of ${mat.spec.sku} (stock now ${mat.stock.toFixed(1)})`,
+        });
         for (let si = 0; si < nStations; si++) {
           if (stations[si].waitingMaterial) tryStartStation(si, t);
         }
@@ -1994,7 +2343,7 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
         if (!working || ev.token !== m.eventToken || m.phase !== 'setup') continue;
         m.setupRemMin = 0;
         m.phaseResumeCal = t;
-        beginMachineProcessing(si, mi, t);
+        beginMachineProcessing(si, mi, t, 'SETUP');
         continue;
       }
 
@@ -2013,6 +2362,7 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
 
       if (ev.type === 'machine_fail') {
         if (!working || ev.token !== m.failToken || m.phase === 'down' || m.phase === 'pm') continue;
+        const prevPhase = m.phase;
         const phaseElapsed = Math.max(0, t - m.phaseResumeCal);
         if (m.phase === 'setup') m.setupRemMin = Math.max(0, m.setupRemMin - phaseElapsed);
         else if (m.phase === 'busy') m.procRemMin = Math.max(0, m.procRemMin - phaseElapsed);
@@ -2042,6 +2392,21 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
           machineIdx: mi,
           token: m.eventToken,
         });
+        emitLog({
+          timeMin: t,
+          category: 'reliability',
+          eventType: 'machine_fail',
+          stationId: st.spec.id,
+          stationName: st.spec.name,
+          machineIdx: mi,
+          jobId: m.job?.id,
+          orderId: m.job?.orderId,
+          sku: m.job?.sku,
+          fromState: prevPhase.toUpperCase(),
+          toState: 'DOWN',
+          queueLen: st.queue.length,
+          detail: `${st.spec.id} M${mi + 1} unplanned breakdown (MTTR ${repairDur.toFixed(1)}m)${m.job ? ` — paused Job #${m.job.id}` : ''}`,
+        });
         continue;
       }
 
@@ -2060,22 +2425,94 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
             m.phase = 'idle';
             m.blockedTargetStationIdx = -1;
             enqueueAtStation(targetSi, job, t);
+            emitLog({
+              timeMin: t,
+              category: 'reliability',
+              eventType: 'repair_done',
+              stationId: st.spec.id,
+              stationName: st.spec.name,
+              machineIdx: mi,
+              jobId: job.id,
+              orderId: job.orderId,
+              sku: job.sku,
+              fromState: 'DOWN',
+              toState: 'IDLE',
+              queueLen: st.queue.length,
+              detail: `${st.spec.id} M${mi + 1} repaired -> cleared Job #${job.id} to ${stations[targetSi].spec.id}`,
+            });
             tryStartStation(targetSi, t);
             tryStartStation(si, t);
             wakeBlockedSendersFor(si, t);
           } else {
             m.phase = 'blocked';
+            emitLog({
+              timeMin: t,
+              category: 'reliability',
+              eventType: 'repair_done',
+              stationId: st.spec.id,
+              stationName: st.spec.name,
+              machineIdx: mi,
+              jobId: m.job.id,
+              orderId: m.job.orderId,
+              sku: m.job.sku,
+              fromState: 'DOWN',
+              toState: 'BLOCKED',
+              queueLen: st.queue.length,
+              detail: `${st.spec.id} M${mi + 1} repaired -> remains blocked waiting on ${stations[targetSi].spec.id}`,
+            });
           }
         } else if (m.pausedByDownPhase === 'setup' && m.job) {
           m.phase = 'setup';
           m.eventToken++;
           schedule({ time: t + m.setupRemMin, type: 'setup_done', stationIdx: si, machineIdx: mi, token: m.eventToken });
+          emitLog({
+            timeMin: t,
+            category: 'reliability',
+            eventType: 'repair_done',
+            stationId: st.spec.id,
+            stationName: st.spec.name,
+            machineIdx: mi,
+            jobId: m.job.id,
+            orderId: m.job.orderId,
+            sku: m.job.sku,
+            fromState: 'DOWN',
+            toState: 'SETUP',
+            queueLen: st.queue.length,
+            detail: `${st.spec.id} M${mi + 1} repaired -> resumed setup (${m.setupRemMin.toFixed(1)}m rem)`,
+          });
         } else if (m.pausedByDownPhase === 'busy' && m.job) {
           m.phase = 'busy';
           m.eventToken++;
           schedule({ time: t + m.procRemMin, type: 'process_done', stationIdx: si, machineIdx: mi, token: m.eventToken });
+          emitLog({
+            timeMin: t,
+            category: 'reliability',
+            eventType: 'repair_done',
+            stationId: st.spec.id,
+            stationName: st.spec.name,
+            machineIdx: mi,
+            jobId: m.job.id,
+            orderId: m.job.orderId,
+            sku: m.job.sku,
+            fromState: 'DOWN',
+            toState: 'BUSY',
+            queueLen: st.queue.length,
+            detail: `${st.spec.id} M${mi + 1} repaired -> resumed Job #${m.job.id} (${m.procRemMin.toFixed(1)}m rem)`,
+          });
         } else {
           m.phase = 'idle';
+          emitLog({
+            timeMin: t,
+            category: 'reliability',
+            eventType: 'repair_done',
+            stationId: st.spec.id,
+            stationName: st.spec.name,
+            machineIdx: mi,
+            fromState: 'DOWN',
+            toState: 'IDLE',
+            queueLen: st.queue.length,
+            detail: `${st.spec.id} M${mi + 1} repair complete -> returned to idle`,
+          });
           tryStartStation(si, t);
         }
         armReliabilityForMachine(si, mi, t);
@@ -2108,6 +2545,18 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
           machineIdx: mi,
           token: m.eventToken,
         });
+        emitLog({
+          timeMin: t,
+          category: 'reliability',
+          eventType: 'pm_start',
+          stationId: st.spec.id,
+          stationName: st.spec.name,
+          machineIdx: mi,
+          fromState: 'IDLE',
+          toState: 'PM',
+          queueLen: st.queue.length,
+          detail: `${st.spec.id} M${mi + 1} entered scheduled preventive maintenance (${pmDur.toFixed(1)}m)`,
+        });
         continue;
       }
 
@@ -2118,6 +2567,18 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
         m.phaseResumeCal = t;
         m.pmIntervalRemMin =
           st.spec.pmIntervalMin && st.spec.pmIntervalMin > 0 ? st.spec.pmIntervalMin : Infinity;
+        emitLog({
+          timeMin: t,
+          category: 'reliability',
+          eventType: 'pm_done',
+          stationId: st.spec.id,
+          stationName: st.spec.name,
+          machineIdx: mi,
+          fromState: 'PM',
+          toState: 'IDLE',
+          queueLen: st.queue.length,
+          detail: `${st.spec.id} M${mi + 1} completed scheduled PM -> idle`,
+        });
         armReliabilityForMachine(si, mi, t);
         tryStartStation(si, t);
         continue;
@@ -2208,7 +2669,11 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
       a.tardinessSum += ord.tardinessSum;
     });
 
-    if (rep === 0) sampleTimeline = timeline;
+    if (rep === 0) {
+      sampleTimeline = timeline;
+      sampleEventLog = repEventLog;
+      sampleEventLogTruncated = repLogTruncated;
+    }
   }
 
   const tpSchedCI = summarizeDesCI(repTpSched);
@@ -2469,7 +2934,34 @@ export function runDiscreteEventSimulation(cfg: DesConfig): DesResult {
     orders: orderResults,
     materials: materialResults,
     timeline: sampleTimeline,
+    eventLog: sampleEventLog,
+    eventLogTruncated: sampleEventLogTruncated,
   };
+}
+
+export function formatDesTimestamp(timeMin: number): string {
+  const safeMin = Math.max(0, Number.isFinite(timeMin) ? timeMin : 0);
+  const totalSec = Math.round(safeMin * 60);
+  const hrs = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+export function sliceDesTransitionsAtTime(
+  entries: ReadonlyArray<DesTransitionLogEntry>,
+  simTimeMin: number
+): DesTransitionLogEntry[] {
+  if (!entries.length) return [];
+  const cutoff = simTimeMin + 1e-6;
+  let lo = 0;
+  let hi = entries.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (entries[mid].timeMin <= cutoff) lo = mid + 1;
+    else hi = mid;
+  }
+  return entries.slice(0, lo);
 }
 
 /* -------------------------------------------------------------------------- */

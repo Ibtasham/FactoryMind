@@ -128,7 +128,7 @@ export const SpcPage: React.FC = () => {
                 rows={5}
                 value={rawText}
                 onChange={(e) => setRawText(e.target.value)}
-                className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-2.5 text-xs font-mono tabular-nums text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
+                className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101827] p-2.5 text-xs font-mono tabular-nums text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
               />
             </Field>
           </div>

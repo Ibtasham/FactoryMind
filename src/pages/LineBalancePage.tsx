@@ -149,7 +149,7 @@ export const LineBalancePage: React.FC<{ onNavigate?: (r: RouteId) => void }> = 
           {tasks.map((t, idx) => (
             <div
               key={t.id + idx}
-              className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-3 space-y-2"
+              className="rounded-lg border border-slate-200 dark:border-slate-700/55 bg-slate-50/60 dark:bg-[#131d2f] p-3 space-y-2"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
@@ -171,7 +171,7 @@ export const LineBalancePage: React.FC<{ onNavigate?: (r: RouteId) => void }> = 
                         }))
                     )
                   }
-                  className="p-1.5 rounded text-rose-600 dark:text-rose-400 disabled:opacity-30 cursor-pointer"
+                  className="p-1.5 rounded text-[var(--fm-critical)] disabled:opacity-30 cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -224,7 +224,7 @@ export const LineBalancePage: React.FC<{ onNavigate?: (r: RouteId) => void }> = 
         <div className="hidden md:block overflow-x-auto -mx-4 px-4 max-h-60 overflow-y-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-600 dark:text-slate-300">
+              <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-600 dark:text-slate-300">
                 <th scope="col" className="pb-2 font-medium">ID</th>
                 <th scope="col" className="pb-2 font-medium">Task description</th>
                 <th scope="col" className="pb-2 font-medium w-24">Time</th>
@@ -291,7 +291,7 @@ export const LineBalancePage: React.FC<{ onNavigate?: (r: RouteId) => void }> = 
                             }))
                         )
                       }
-                      className="p-1.5 text-rose-600 dark:text-rose-400 disabled:opacity-30 cursor-pointer"
+                      className="p-1.5 text-[var(--fm-critical)] disabled:opacity-30 cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -343,15 +343,15 @@ export const LineBalancePage: React.FC<{ onNavigate?: (r: RouteId) => void }> = 
                   className={`w-full text-left rounded-lg border p-3 space-y-1.5 cursor-pointer ${
                     selected
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50'
+                      : 'border-slate-200 dark:border-slate-700/55 bg-slate-50/60 dark:bg-[#131d2f]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
                     <span>{row.label}</span>
                     <span className="font-mono">{row.stationCount ?? '—'} stns</span>
                   </div>
-                  {!row.valid && <p className="text-[11px] text-rose-600 dark:text-rose-400">{row.reason}</p>}
-                  <div className="grid grid-cols-3 gap-2 text-[11px] font-mono tabular-nums pt-1 border-t border-slate-200/70 dark:border-slate-800">
+                  {!row.valid && <p className="text-[11px] text-[var(--fm-critical)]">{row.reason}</p>}
+                  <div className="grid grid-cols-3 gap-2 text-[11px] font-mono tabular-nums pt-1 border-t border-slate-200/70 dark:border-slate-700/55">
                     <div>
                       <span className="block font-sans text-slate-600 dark:text-slate-300">Efficiency</span>
                       <span>{row.efficiency != null ? `${fmtNum(row.efficiency, 1)}%` : '—'}</span>
@@ -373,7 +373,7 @@ export const LineBalancePage: React.FC<{ onNavigate?: (r: RouteId) => void }> = 
           <div className="hidden md:block overflow-x-auto -mx-4 px-4">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-600 dark:text-slate-300">
+                <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-600 dark:text-slate-300">
                   <th scope="col" className="pb-2 font-medium">Algorithm</th>
                   <th scope="col" className="pb-2 font-medium text-right">Stations</th>
                   <th scope="col" className="pb-2 font-medium text-right">Efficiency</th>
@@ -394,7 +394,7 @@ export const LineBalancePage: React.FC<{ onNavigate?: (r: RouteId) => void }> = 
                     >
                       <td className="py-2.5 pr-3 text-slate-900 dark:text-slate-100">
                         {row.label}
-                        {!row.valid && <span className="ml-2 text-rose-600 dark:text-rose-400 text-[11px]">({row.reason})</span>}
+                        {!row.valid && <span className="ml-2 text-[var(--fm-critical)] text-[11px]">({row.reason})</span>}
                       </td>
                       <td className="py-2.5 pr-3 text-right font-mono tabular-nums">{row.stationCount ?? '—'}</td>
                       <td className="py-2.5 pr-3 text-right font-mono tabular-nums">
@@ -435,7 +435,7 @@ export const LineBalancePage: React.FC<{ onNavigate?: (r: RouteId) => void }> = 
             {allocRows.map((r) => (
               <div
                 key={r.taskId}
-                className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-2.5 flex items-center justify-between gap-2 text-xs"
+                className="rounded-lg border border-slate-200 dark:border-slate-700/55 bg-slate-50/60 dark:bg-[#131d2f] p-2.5 flex items-center justify-between gap-2 text-xs"
               >
                 <div className="min-w-0">
                   <div className="font-semibold text-slate-900 dark:text-slate-100 truncate">
@@ -454,7 +454,7 @@ export const LineBalancePage: React.FC<{ onNavigate?: (r: RouteId) => void }> = 
           <div className="hidden md:block overflow-x-auto -mx-4 px-4">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-600 dark:text-slate-300">
+                <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-600 dark:text-slate-300">
                   <th scope="col" className="pb-2 font-medium">Station</th>
                   <th scope="col" className="pb-2 font-medium">Task</th>
                   <th scope="col" className="pb-2 font-medium text-right">Start</th>

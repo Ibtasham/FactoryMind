@@ -347,7 +347,7 @@ export const ForecastPage: React.FC = () => {
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
                     : isBest
                       ? 'border-emerald-300/70 dark:border-emerald-800/70 bg-emerald-50/40 dark:bg-emerald-950/20'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50'
+                      : 'border-slate-200 dark:border-slate-700/55 bg-slate-50/60 dark:bg-[#131d2f]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -357,12 +357,12 @@ export const ForecastPage: React.FC = () => {
                     <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">{m.name}</span>
                   </span>
                   {isBest && (
-                    <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">
+                    <span className="text-[11px] font-semibold text-[var(--fm-success)] shrink-0">
                       Winner
                     </span>
                   )}
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-[11px] font-mono tabular-nums pt-1 border-t border-slate-200/70 dark:border-slate-800">
+                <div className="grid grid-cols-3 gap-2 text-[11px] font-mono tabular-nums pt-1 border-t border-slate-200/70 dark:border-slate-700/55">
                   <div>
                     <span className="block font-sans text-slate-600 dark:text-slate-300">WAPE</span>
                     <span className="font-semibold text-slate-900 dark:text-slate-100">
@@ -386,7 +386,7 @@ export const ForecastPage: React.FC = () => {
         <div className="hidden md:block overflow-x-auto -mx-4 px-4">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-600 dark:text-slate-300">
+              <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-600 dark:text-slate-300">
                 <th scope="col" className="pb-2 font-medium">Rank</th>
                 <th scope="col" className="pb-2 font-medium">Method</th>
                 <th scope="col" className="pb-2 font-medium text-right">
@@ -415,7 +415,7 @@ export const ForecastPage: React.FC = () => {
                     <td className="py-2 pr-3 flex items-center gap-2">
                       <span className="h-2 w-2 rounded-[2px]" style={{ backgroundColor: m.color }} />
                       <span className="text-slate-900 dark:text-slate-100">{m.name}</span>
-                      {isBest && <span className="text-emerald-700 dark:text-emerald-400 text-[11px]">Winner</span>}
+                      {isBest && <span className="text-[var(--fm-success)] text-[11px]">Winner</span>}
                     </td>
                     <td className="py-2 pr-3 text-right font-mono tabular-nums">
                       {m.metrics.wape != null ? `${fmtNum(m.metrics.wape, 1)}%` : '—'}

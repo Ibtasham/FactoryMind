@@ -411,7 +411,7 @@ export function createSeedDB(): WorkspaceDB {
     transactions: seedTransactions(products),
     settings: {
       theme: 'dark',
-      accent: 'emerald',
+      accent: 'blue',
       reduceMotion: false,
       abcA: 70,
       abcB: 90,
@@ -540,7 +540,7 @@ export function normalizeDB(obj: Partial<WorkspaceDB>): WorkspaceDB {
     theme: obj.settings?.theme === 'light' ? 'light' : 'dark',
     accent: (['blue', 'emerald', 'amber', 'violet'].includes(String(obj.settings?.accent))
       ? obj.settings?.accent
-      : 'emerald') as WorkspaceSettings['accent'],
+      : 'blue') as WorkspaceSettings['accent'],
     reduceMotion: !!obj.settings?.reduceMotion,
     abcA: clamp(num(obj.settings?.abcA, 70), 40, 95),
     abcB: clamp(num(obj.settings?.abcB, 90), 50, 99),
@@ -1811,6 +1811,36 @@ export class FactoryStore {
           }
         });
       }
+    }
+
+    if (obj.settings !== undefined) {
+      if (!obj.settings || typeof obj.settings !== 'object' || Array.isArray(obj.settings)) {
+        errors.push({ path: 'settings', message: 'settings must be an object.' });
+      } else {
+        const s = obj.settings as Partial<WorkspaceSettings>;
+        if (s.theme !== undefined && s.theme !== 'dark' && s.theme !== 'light') {
+          errors.push({ path: 'settings.theme', message: `Invalid theme "${String(s.theme)}".` });
+        }
+        if (s.accent !== undefined && !['blue', 'emerald', 'amber', 'violet'].includes(String(s.accent))) {
+          warnings.push(`Unknown settings.accent "${String(s.accent)}" will default to blue.`);
+        }
+      }
+    }
+
+    if (obj.lineBalance !== undefined && (!obj.lineBalance || typeof obj.lineBalance !== 'object' || Array.isArray(obj.lineBalance))) {
+      errors.push({ path: 'lineBalance', message: 'lineBalance must be an object.' });
+    }
+    if (obj.factorySimConfig !== undefined && (!obj.factorySimConfig || typeof obj.factorySimConfig !== 'object' || Array.isArray(obj.factorySimConfig))) {
+      errors.push({ path: 'factorySimConfig', message: 'factorySimConfig must be an object.' });
+    }
+    if (obj.factoryScenarios !== undefined && !Array.isArray(obj.factoryScenarios)) {
+      errors.push({ path: 'factoryScenarios', message: 'factoryScenarios must be an array.' });
+    }
+    if (obj.scenarioStudioRecords !== undefined && !Array.isArray(obj.scenarioStudioRecords)) {
+      errors.push({ path: 'scenarioStudioRecords', message: 'scenarioStudioRecords must be an array.' });
+    }
+    if (obj.actionLog !== undefined && !Array.isArray(obj.actionLog)) {
+      errors.push({ path: 'actionLog', message: 'actionLog must be an array.' });
     }
 
     return {

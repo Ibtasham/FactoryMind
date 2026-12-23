@@ -24,10 +24,10 @@ export const DashboardSummaryCard: React.FC<{
 
   const alertTone =
     data.alerts.outCount + data.alerts.criticalCount > 0
-      ? 'text-rose-600 dark:text-rose-400'
+      ? 'text-[var(--fm-critical)]'
       : data.alerts.totalAlerts > 0
-        ? 'text-amber-600 dark:text-amber-400'
-        : 'text-emerald-600 dark:text-emerald-400';
+        ? 'text-[var(--fm-warning)]'
+        : 'text-[var(--fm-success)]';
 
   const deltaLabel =
     data.throughput.deltaPct == null
@@ -36,27 +36,27 @@ export const DashboardSummaryCard: React.FC<{
 
   const deltaTone =
     data.throughput.deltaPct == null
-      ? 'text-slate-600 dark:text-slate-300'
+      ? 'text-[var(--fm-text-secondary)]'
       : data.throughput.deltaPct >= 0
-        ? 'text-emerald-600 dark:text-emerald-400'
-        : 'text-amber-600 dark:text-amber-400';
+        ? 'text-[var(--fm-success)]'
+        : 'text-[var(--fm-warning)]';
 
   return (
     <section
       aria-label="Operations summary card"
-      className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80"
+      className="rounded-[12px] border border-[var(--fm-border)] bg-[var(--fm-surface)] shadow-[var(--fm-shadow-card)]"
     >
-      <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800/80">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[var(--fm-border)]">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <h2 className="text-sm font-semibold text-[var(--fm-text)]">
             Operations summary
           </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+          <p className="text-xs text-[var(--fm-text-secondary)] mt-0.5">
             Live valuation, replenishment risk, and recent outbound production throughput
           </p>
         </div>
         <div className="flex items-center gap-2.5">
-          <span className="text-[11px] text-slate-600 dark:text-slate-300">Throughput window</span>
+          <span className="text-[11px] text-[var(--fm-text-muted)]">Throughput window</span>
           <SegmentedControl
             value={windowDays}
             onChange={(v) => setWindowDays(v as '7' | '30')}
@@ -68,7 +68,7 @@ export const DashboardSummaryCard: React.FC<{
         </div>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-100 dark:divide-slate-800/80">
+      <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--fm-border)]">
         {/* 1. Total Inventory Value */}
         <div className="p-4 flex flex-col justify-between gap-3">
           <div>
@@ -91,7 +91,7 @@ export const DashboardSummaryCard: React.FC<{
               {fmtInt(data.inventory.skuCount)} SKUs · {fmtInt(data.inventory.assemblyCount)} BOM assemblies
             </div>
           </div>
-          <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
+          <div className="pt-2.5 border-t border-slate-100 dark:border-slate-700/50 flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
             <span>Annual usage {fmtMoney(data.inventory.annualUsageValue)}</span>
             <span className="text-slate-700 dark:text-slate-300 font-medium">
               {data.inventory.turnoverRatio != null ? `${fmtNum(data.inventory.turnoverRatio, 1)}x turns` : '—'}
@@ -142,7 +142,7 @@ export const DashboardSummaryCard: React.FC<{
               )}
             </div>
           </div>
-          <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
+          <div className="pt-2.5 border-t border-slate-100 dark:border-slate-700/50 flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
             <span>Est. replenishment PO</span>
             <span className="text-slate-700 dark:text-slate-300 font-medium">
               {fmtMoney(data.alerts.estimatedPoSpend)}
@@ -181,7 +181,7 @@ export const DashboardSummaryCard: React.FC<{
               <span className={deltaTone}>{deltaLabel}</span>
             </div>
           </div>
-          <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
+          <div className="pt-2.5 border-t border-slate-100 dark:border-slate-700/50 flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
             <span>{fmtInt(data.throughput.workOrderCount)} work orders · +{fmtInt(data.throughput.inboundUnits)} in</span>
             <span className="text-slate-700 dark:text-slate-300 font-medium">
               {fmtMoney(data.throughput.inboundValue)} recv

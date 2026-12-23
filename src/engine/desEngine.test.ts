@@ -4,12 +4,14 @@ import {
   advanceWorkingMinutes,
   buildDesConfigFromFactorySim,
   DesConfig,
+  formatDesTimestamp,
   isWorkingCalendarMinute,
   MinHeap,
   runDesExperimentSuite,
   runDiscreteEventSimulation,
   sampleDist,
   scheduledMinutesBetween,
+  sliceDesTransitionsAtTime,
 } from './desEngine.ts';
 import { buildDefaultFactoryConfigFromWorkspace } from './factorySim.ts';
 import { mulberry32 } from './ipe.ts';
@@ -454,3 +456,93 @@ test('DES engine is bit-exact reproducible by seed, runs experimentation suite, 
     false
   );
 });
+
+/* -------------------------------------------------------------------------- */
+/*  8. Discrete-Event State Transition Logging & Real-Time Playback Helpers   */
+/* -------------------------------------------------------------------------- */
+
+test('DES state transition logging is monotonic, preserves KPIs identically, and supports time slicing', () => {
+  const baseCfg: DesConfig = {
+    name: 'Transition Log Verification',
+    horizonHours: 18,
+    warmupHours: 2,
+    replications: 3,
+    seed: 909,
+    calendar: { shiftsPerDay: 2, shiftHours: 5, interShiftGapMin: 30, workingDaysPerWeek: 7 },
+    stations: [
+      {
+        id: 'S1',
+        name: 'Prep Cell',
+        machineCount: 1,
+        bufferCapacity: 4,
+        processDist: { kind: 'lognormal', mean: 5, cv: 0.2 },
+        setupTimeMin: 2,
+        setupOnSkuChangeOnly: false,
+        mtbfMin: 120,
+        mttrMin: 12,
+        pmIntervalMin: 180,
+        pmDurationMin: 8,
+      },
+      {
+        id: 'S2',
+        name: 'Bottleneck Press',
+        machineCount: 1,
+        bufferCapacity: 1,
+        processDist: { kind: 'lognormal', mean: 11, cv: 0.25 },
+      },
+    ],
+    routes: [
+      {
+        id: 'R1',
+        sku: 'SKU-LOG',
+        name: 'Route Log',
+        steps: [{ stationId: 'S1' }, { stationId: 'S2' }],
+      },
+    ],
+    orders: [
+      { id: 'PO-1', sku: 'SKU-LOG', routeId: 'R1', qty: 6, releaseAtMin: 0, dueAtMin: 300 },
+    ],
+    openArrivals: { ratePerHour: 7, cv: 0.3 },
+  };
+
+  const withoutLog = runDiscreteEventSimulation({ ...baseCfg, captureEventLog: false });
+  const withLog = runDiscreteEventSimulation({
+    ...baseCfg,
+    captureEventLog: true,
+    maxEventLogEntries: 1200,
+  });
+
+  assert.equal(withoutLog.eventLog.length, 0);
+  assert.ok(withLog.eventLog.length > 25, 'Expected rich chronological DES transitions');
+  assert.equal(withLog.totalThroughputGood, withoutLog.totalThroughputGood);
+  assert.equal(withLog.throughputPerScheduledHour.mean, withoutLog.throughputPerScheduledHour.mean);
+  assert.equal(withLog.flowBalance.conservationResidual, 0);
+  assert.equal(withLog.oeePct, withoutLog.oeePct);
+
+  // Verify strict monotonic ordering of (timeMin, seq)
+  for (let i = 1; i < withLog.eventLog.length; i++) {
+    const prev = withLog.eventLog[i - 1];
+    const curr = withLog.eventLog[i];
+    assert.ok(curr.timeMin >= prev.timeMin, `Timestamp regressed at seq ${curr.seq}`);
+    assert.ok(curr.seq > prev.seq, 'Sequence numbers must strictly increase');
+  }
+
+  // Verify authentic manufacturing state transitions appeared
+  const eventTypes = new Set(withLog.eventLog.map((e) => e.eventType));
+  assert.ok(eventTypes.has('order_release'));
+  assert.ok(eventTypes.has('setup_start'));
+  assert.ok(eventTypes.has('process_start'));
+  assert.ok(eventTypes.has('completed'));
+  assert.ok(eventTypes.has('shift_end'));
+  assert.ok(eventTypes.has('shift_start'));
+  assert.ok(eventTypes.has('pm_start') || eventTypes.has('machine_fail'));
+
+  // Verify slicing and formatting helpers
+  assert.equal(formatDesTimestamp(0), '00:00:00');
+  assert.equal(formatDesTimestamp(65.5), '01:05:30');
+  const midTime = withLog.eventLog[Math.floor(withLog.eventLog.length / 2)].timeMin;
+  const sliced = sliceDesTransitionsAtTime(withLog.eventLog, midTime);
+  assert.ok(sliced.length > 0 && sliced.length <= withLog.eventLog.length);
+  assert.ok(sliced.every((e) => e.timeMin <= midTime + 1e-6));
+});
+

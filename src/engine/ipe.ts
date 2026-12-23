@@ -444,10 +444,12 @@ export function quantityDiscount({
     return { valid: false, reason, rows: [], bestIndex: -1, best: null, savings: 0 };
   }
 
-  const rows: DiscountTierRow[] = list.map((t) => {
+  const rows: DiscountTierRow[] = list.map((t, idx) => {
     const price = C * (1 - t.discountPct / 100);
     const H = holdingCostPerUnit(price, i);
     const qEoq = H > 0 ? Math.sqrt((2 * D * S) / H) : 0;
+    const nextTierMin = idx < list.length - 1 ? list[idx + 1].minQty : Infinity;
+    const eoqFeasible = qEoq >= t.minQty && qEoq < nextTierMin;
     const Q = Math.max(qEoq, t.minQty, 1);
     const purchase = D * price;
     const ordering = (D / Q) * S;
@@ -458,7 +460,7 @@ export function quantityDiscount({
       H,
       qEoq,
       Q,
-      eoqFeasible: qEoq >= t.minQty,
+      eoqFeasible,
       purchase,
       ordering,
       holding,
@@ -1179,7 +1181,9 @@ export function spcDrift({
   const U = Number(usl);
   const Ls = Number(lsl);
   const specMid = Number.isFinite(U) && Number.isFinite(Ls) && U > Ls ? (U + Ls) / 2 : null;
-  const tgt = Number.isFinite(Number(target)) ? Number(target) : specMid != null ? specMid : xbar;
+  const hasExplicitTarget =
+    target !== null && target !== undefined && String(target).trim() !== '' && Number.isFinite(Number(target));
+  const tgt = hasExplicitTarget ? Number(target) : specMid != null ? specMid : xbar;
   const sm = sigmaMean;
 
   const lam = lambda != null && Number.isFinite(Number(lambda)) ? Math.min(0.5, Math.max(0.01, Number(lambda))) : 0.2;
@@ -1296,14 +1300,14 @@ export function queueing({ lambda, mu, servers = 1 }: { lambda?: number; mu?: nu
 
   const a = l / m;
   const rho = a / c;
-  let sumTerms = 0;
-  let fk = 1;
-  for (let k = 0; k < c; k++) {
-    if (k > 0) fk *= k;
-    sumTerms += Math.pow(a, k) / fk;
+  // Iterative recursion avoids pow(a, k) / k! overflow for larger server counts.
+  let term = 1;
+  let sumTerms = 1;
+  for (let k = 1; k < c; k++) {
+    term = (term * a) / k;
+    sumTerms += term;
   }
-  fk *= c;
-  const termC = Math.pow(a, c) / (fk * (1 - rho));
+  const termC = ((term * a) / c) / (1 - rho);
   const p0 = 1 / (sumTerms + termC);
   if (!Number.isFinite(p0) || !(p0 > 0)) {
     return { ...unstable, reason: `numerical failure computing P₀ for a=${a}, c=${c}` };

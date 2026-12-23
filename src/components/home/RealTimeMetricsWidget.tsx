@@ -15,10 +15,10 @@ function severityStyle(severity: RealTimeAlertItem['severity']): string {
   switch (severity) {
     case 'out':
     case 'critical':
-      return 'text-rose-700 dark:text-rose-400';
+      return 'text-[var(--fm-critical)]';
     case 'reorder':
     case 'forecast':
-      return 'text-amber-700 dark:text-amber-400';
+      return 'text-[var(--fm-warning)]';
   }
 }
 
@@ -55,9 +55,9 @@ export const RealTimeMetricsWidget: React.FC<RealTimeMetricsWidgetProps> = ({
       data-testid="realtime-metrics-widget"
       className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-14"
     >
-      <div className="rounded-2xl border border-slate-200 dark:border-[#1c2b23] bg-white dark:bg-[#0d1511] p-5 sm:p-6 shadow-sm">
+      <div className="rounded-[12px] border border-[var(--fm-border)] bg-[var(--fm-surface)] p-5 sm:p-6 shadow-[var(--fm-shadow-card)]">
         {/* Header */}
-        <div className="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-slate-200/80 dark:border-[#1a2820]">
+        <div className="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-slate-200/80 dark:border-slate-700/60">
           <div>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.12em] font-semibold text-[var(--accent)]">
               <Activity className="h-3.5 w-3.5 shrink-0" />
@@ -96,7 +96,7 @@ export const RealTimeMetricsWidget: React.FC<RealTimeMetricsWidgetProps> = ({
 
         {/* 4 Operational KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mt-5">
-          <div className="rounded-xl border border-slate-200/80 dark:border-[#1a2820] bg-slate-50/75 dark:bg-[#080d0a] p-4">
+          <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/75 dark:bg-[#202f45] p-4">
             <div className="flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
               <span>Total Inventory Value</span>
               <DollarSign className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
@@ -109,7 +109,7 @@ export const RealTimeMetricsWidget: React.FC<RealTimeMetricsWidgetProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200/80 dark:border-[#1a2820] bg-slate-50/75 dark:bg-[#080d0a] p-4">
+          <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/75 dark:bg-[#202f45] p-4">
             <div className="flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
               <span>Average Lead Time</span>
               <Clock className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
@@ -122,10 +122,10 @@ export const RealTimeMetricsWidget: React.FC<RealTimeMetricsWidgetProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200/80 dark:border-[#1a2820] bg-slate-50/75 dark:bg-[#080d0a] p-4">
+          <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/75 dark:bg-[#202f45] p-4">
             <div className="flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
               <span>Production &amp; Stock Alerts</span>
-              <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+              <AlertTriangle className="h-3.5 w-3.5 text-[var(--fm-warning)] shrink-0" />
             </div>
             <div className="font-display text-2xl font-bold tabular-nums text-slate-950 dark:text-white mt-2">
               {fmtInt(data.totalAlertSignals)} active
@@ -135,7 +135,7 @@ export const RealTimeMetricsWidget: React.FC<RealTimeMetricsWidgetProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200/80 dark:border-[#1a2820] bg-slate-50/75 dark:bg-[#080d0a] p-4">
+          <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/75 dark:bg-[#202f45] p-4">
             <div className="flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
               <span>Catalog Health Ratio</span>
               <PackageCheck className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
@@ -150,8 +150,8 @@ export const RealTimeMetricsWidget: React.FC<RealTimeMetricsWidgetProps> = ({
         </div>
 
         {/* Recent Production & Inventory Alerts List */}
-        <div className="mt-5 rounded-xl border border-slate-200/80 dark:border-[#1a2820] bg-slate-50/60 dark:bg-[#080d0a] overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-slate-200/80 dark:border-[#1a2820] flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-5 rounded-xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/60 dark:bg-[#202f45] overflow-hidden">
+          <div className="px-4 py-2.5 border-b border-slate-200/80 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
               Recent Production &amp; Inventory Alerts
             </span>
@@ -202,7 +202,7 @@ export const RealTimeMetricsWidget: React.FC<RealTimeMetricsWidgetProps> = ({
 
           {/* Latest Ledger Movement Footer */}
           {data.latestMove && (
-            <div className="px-4 py-2.5 border-t border-slate-200/80 dark:border-[#1a2820] bg-white/60 dark:bg-[#0b120e] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="px-4 py-2.5 border-t border-slate-200/80 dark:border-slate-700/60 bg-white/60 dark:bg-[#202f45] flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 min-w-0 text-slate-600 dark:text-slate-300">
                 <History className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
                 <span className="truncate">

@@ -12,6 +12,7 @@ import {
 import { BarChart, LineChart } from '../components/charts/Charts';
 import { RouteId } from '../components/layout/AppShell';
 import { FactoryFloor2D } from '../components/sim/FactoryFloor2D';
+import { SimulationLogPlaybackState, SimulationLogsPanel } from '../components/sim/SimulationLogsPanel';
 import { LazyFactory3DViewport } from '../components/three/LazyFactory3DViewport';
 import {
   AssumptionPanel,
@@ -20,7 +21,9 @@ import {
   EmptyState,
   Field,
   Input,
+  PageHeader,
   Panel,
+  ProvenanceTag,
   SegmentedControl,
   Select,
   StatCard,
@@ -130,10 +133,55 @@ export const FactorySimLabPage: React.FC<{
       includeOpenArrivals: desOptions.includeOpenArrivals,
       orders: validOrders,
     });
-    return { ...baseDes, deterministic: desOptions.deterministic };
+    return {
+      ...baseDes,
+      deterministic: desOptions.deterministic,
+      captureEventLog: true,
+      maxEventLogEntries: 600,
+    };
   }, [config, desOptions]);
 
   const desResult = useMemo(() => runDiscreteEventSimulation(desConfig), [desConfig]);
+
+  const maxLogTimeMin = useMemo(() => {
+    const entries = desResult.eventLog || [];
+    if (!entries.length) return Math.max(1, desResult.calendarHours * 60);
+    return Math.max(entries[entries.length - 1].timeMin, 0.1);
+  }, [desResult.eventLog, desResult.calendarHours]);
+
+  const [logPlayback, setLogPlayback] = useState<SimulationLogPlaybackState>(() => ({
+    simTimeMin: 0,
+    playing: !settings.reduceMotion,
+    speed: 2,
+  }));
+
+  useEffect(() => {
+    const entries = desResult.eventLog || [];
+    setLogPlayback((prev) => ({
+      ...prev,
+      simTimeMin: settings.reduceMotion ? maxLogTimeMin : 0,
+      playing: !settings.reduceMotion && entries.length > 0,
+    }));
+  }, [desResult, maxLogTimeMin, settings.reduceMotion]);
+
+  useEffect(() => {
+    if (!logPlayback.playing || !desResult.eventLog.length) return;
+    const tickMs = 180;
+    const simMinPerSec =
+      logPlayback.speed === 1 ? 5 : logPlayback.speed === 2 ? 15 : logPlayback.speed === 5 ? 45 : 120;
+    const stepMin = simMinPerSec * (tickMs / 1000);
+    const timer = window.setInterval(() => {
+      setLogPlayback((prev) => {
+        if (!prev.playing) return prev;
+        const nextTime = prev.simTimeMin + stepMin;
+        if (nextTime >= maxLogTimeMin) {
+          return { ...prev, simTimeMin: maxLogTimeMin, playing: false };
+        }
+        return { ...prev, simTimeMin: nextTime };
+      });
+    }, tickMs);
+    return () => window.clearInterval(timer);
+  }, [logPlayback.playing, logPlayback.speed, desResult.eventLog.length, maxLogTimeMin]);
 
   const updateConfig = (updater: (prev: FactorySimConfig) => FactorySimConfig) => {
     setFactorySimConfig(updater(config));
@@ -570,21 +618,28 @@ export const FactorySimLabPage: React.FC<{
 
   return (
     <div className="space-y-4">
-      {/* Provenance & Cross-Module Integration Banner */}
-      <Panel
-        title="Factory Simulation Lab — Integrated Virtual Plant"
-        subtitle={`Simulated Model · Seed #${result.seed} · Hash ${result.configHash} · Traceable discrete-event & Monte Carlo output (not live plant measurements)`}
+      <PageHeader
+        eyebrow="Operations · Factory Simulation Lab"
+        title="Integrated Virtual Plant & Discrete-Event Engine"
+        description={`Seed #${result.seed} · Hash ${result.configHash} · Traceable discrete-event simulation, queueing, OEE, and 2D/3D digital twin output (not live sensor telemetry).`}
+        provenance={<ProvenanceTag kind="simulated" label="Simulated Outcome" />}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <>
+            <Button size="sm" variant="secondary" onClick={() => onNavigate('scenario-studio')}>
+              Scenario Studio
+            </Button>
             <Button size="sm" variant="secondary" onClick={exportDossierCSV}>
               <Download className="h-3.5 w-3.5" /> Station CSV
             </Button>
             <Button size="sm" variant="primary" onClick={exportDossierJSON}>
               <Download className="h-3.5 w-3.5" /> Dossier JSON
             </Button>
-          </div>
+          </>
         }
-      >
+      />
+
+      {/* Cross-Module Integration Controls */}
+      <Panel>
         {/* Cross-Module Sync Bar */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
           <div className="lg:col-span-3">
@@ -675,7 +730,7 @@ export const FactorySimLabPage: React.FC<{
         </div>
 
         {/* Traceable Origin Summary */}
-        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700/50 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
           <span>
             <strong className="font-medium text-slate-700 dark:text-slate-200">Demand:</strong>{' '}
             {config.sourceNotes.demandOrigin}
@@ -805,6 +860,15 @@ export const FactorySimLabPage: React.FC<{
               />
             )}
           </Panel>
+
+          {/* Real-Time Discrete-Event Simulation Logs */}
+          <SimulationLogsPanel
+            desResult={desResult}
+            playback={logPlayback}
+            onChangePlayback={setLogPlayback}
+            reduceMotion={Boolean(settings.reduceMotion)}
+            onNotify={(message) => pushToast({ type: 'success', message })}
+          />
 
           {/* Line & Workstation Editor Split */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -959,7 +1023,7 @@ export const FactorySimLabPage: React.FC<{
                 </Field>
               </div>
 
-              <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+              <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/55 flex items-center justify-between text-xs">
                 <label className="inline-flex items-center gap-2 cursor-pointer text-slate-700 dark:text-slate-300">
                   <input
                     type="checkbox"
@@ -996,7 +1060,7 @@ export const FactorySimLabPage: React.FC<{
               }
             >
               {/* Quick Station Selector Strip */}
-              <div className="flex flex-wrap gap-1.5 mb-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex flex-wrap gap-1.5 mb-3 pb-3 border-b border-slate-100 dark:border-slate-700/55">
                 {config.stations.map((s, idx) => (
                   <button
                     key={s.id}
@@ -1006,7 +1070,7 @@ export const FactorySimLabPage: React.FC<{
                       idx === selectedStationIdx
                         ? 'bg-[var(--accent)] text-white'
                         : result.stations[idx]?.isBottleneck
-                          ? 'border border-rose-400/60 text-rose-600 dark:text-rose-400'
+                          ? 'border border-rose-400/60 text-[var(--fm-critical)]'
                           : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -1155,7 +1219,7 @@ export const FactorySimLabPage: React.FC<{
               )}
 
               {selectedStationResult && (
-                <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
+                <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/55 grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
                   <div>
                     <div className="text-slate-400">Busy</div>
                     <div className="font-semibold">{fmtNum(selectedStationResult.busyPct, 1)}%</div>
@@ -1208,7 +1272,7 @@ export const FactorySimLabPage: React.FC<{
             >
               <ul className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
                 {result.recommendations.map((rec, i) => (
-                  <li key={i} className="pb-2.5 border-b border-slate-100 dark:border-slate-800 last:border-0 last:pb-0 leading-relaxed">
+                  <li key={i} className="pb-2.5 border-b border-slate-100 dark:border-slate-700/55 last:border-0 last:pb-0 leading-relaxed">
                     {rec}
                   </li>
                 ))}
@@ -1317,7 +1381,7 @@ export const FactorySimLabPage: React.FC<{
                 </Field>
               </div>
 
-              <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs text-slate-700 dark:text-slate-300">
+              <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/55 space-y-2 text-xs text-slate-700 dark:text-slate-300">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -1348,7 +1412,7 @@ export const FactorySimLabPage: React.FC<{
               </div>
 
               {/* Exact Flow Conservation Ledger */}
-              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/55">
                 <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500 mb-2">
                   Exact Job Conservation Ledger (Post-Warmup)
                 </div>
@@ -1367,7 +1431,7 @@ export const FactorySimLabPage: React.FC<{
                   </div>
                   <div>
                     <div className="text-[10px] text-slate-400">FPY / OEE Quality</div>
-                    <div className="font-semibold text-emerald-600 dark:text-emerald-400">
+                    <div className="font-semibold text-[var(--fm-success)]">
                       {fmtNum(desResult.firstPassYieldPct, 1)}% / {fmtNum(desResult.oeeQualityPct, 1)}%
                     </div>
                   </div>
@@ -1409,7 +1473,7 @@ export const FactorySimLabPage: React.FC<{
               <div className="overflow-x-auto -mx-4 px-4">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-500">
+                    <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-500">
                       <th className="pb-2 pr-2 font-medium">Order</th>
                       <th className="pb-2 pr-2 font-medium">SKU Route</th>
                       <th className="pb-2 pr-2 font-medium text-right">Qty</th>
@@ -1528,6 +1592,15 @@ export const FactorySimLabPage: React.FC<{
             </Panel>
           </div>
 
+          {/* Real-Time Discrete-Event Simulation Logs */}
+          <SimulationLogsPanel
+            desResult={desResult}
+            playback={logPlayback}
+            onChangePlayback={setLogPlayback}
+            reduceMotion={Boolean(settings.reduceMotion)}
+            onNotify={(message) => pushToast({ type: 'success', message })}
+          />
+
           {/* Per-Station DES State Partition & OEE vs Asset Utilization Matrix */}
           <Panel
             title="Workstation DES Telemetry — OEE Components vs Asset Utilization"
@@ -1536,7 +1609,7 @@ export const FactorySimLabPage: React.FC<{
             <div className="overflow-x-auto -mx-4 px-4">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-500">
+                  <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-500">
                     <th className="pb-2 pr-3 font-medium">Station</th>
                     <th className="pb-2 pr-2 font-medium text-right">Asset Util %</th>
                     <th className="pb-2 pr-2 font-medium text-right">OEE Avail %</th>
@@ -1555,18 +1628,18 @@ export const FactorySimLabPage: React.FC<{
                       <td className="py-2 pr-3 font-sans">
                         <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">{st.id}</span> · {st.name}{' '}
                         {st.isBottleneck && (
-                          <span className="ml-1 text-[10px] font-mono font-semibold text-rose-600 dark:text-rose-400">
+                          <span className="ml-1 text-[10px] font-mono font-semibold text-[var(--fm-critical)]">
                             [BOTTLENECK]
                           </span>
                         )}
                       </td>
                       <td className="py-2 pr-2 text-right font-semibold">{fmtNum(st.assetUtilizationPct, 1)}%</td>
-                      <td className="py-2 pr-2 text-right text-emerald-600 dark:text-emerald-400">{fmtNum(st.oeeAvailabilityPct, 1)}%</td>
+                      <td className="py-2 pr-2 text-right text-[var(--fm-success)]">{fmtNum(st.oeeAvailabilityPct, 1)}%</td>
                       <td className="py-2 pr-2 text-right text-sky-600 dark:text-sky-400">{fmtNum(st.oeePerformancePct, 1)}%</td>
                       <td className="py-2 pr-2 text-right">{fmtNum(st.setupPct, 1)}%</td>
-                      <td className="py-2 pr-2 text-right text-amber-600 dark:text-amber-400">{fmtNum(st.blockedPct, 1)}%</td>
+                      <td className="py-2 pr-2 text-right text-[var(--fm-warning)]">{fmtNum(st.blockedPct, 1)}%</td>
                       <td className="py-2 pr-2 text-right text-slate-500">{fmtNum(st.starvedPct, 1)}%</td>
-                      <td className="py-2 pr-2 text-right text-rose-600 dark:text-rose-400">{fmtNum(st.downPct + st.pmPct, 1)}%</td>
+                      <td className="py-2 pr-2 text-right text-[var(--fm-critical)]">{fmtNum(st.downPct + st.pmPct, 1)}%</td>
                       <td className="py-2 pr-2 text-right">{fmtNum(st.avgWaitMin, 1)}m</td>
                       <td className="py-2 text-right">{st.processedOps}</td>
                     </tr>
@@ -1606,7 +1679,7 @@ export const FactorySimLabPage: React.FC<{
               <div className="overflow-x-auto -mx-4 px-4">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-500">
+                    <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-500">
                       <th className="pb-2 pr-3 font-medium">Experiment</th>
                       <th className="pb-2 pr-2 font-medium">Factor</th>
                       <th className="pb-2 pr-2 font-medium text-right">Throughput / hr</th>
@@ -1627,9 +1700,9 @@ export const FactorySimLabPage: React.FC<{
                         <td
                           className={`py-2 pr-2 text-right font-semibold ${
                             pt.throughputDeltaPct > 0.5
-                              ? 'text-emerald-600 dark:text-emerald-400'
+                              ? 'text-[var(--fm-success)]'
                               : pt.throughputDeltaPct < -0.5
-                                ? 'text-rose-600 dark:text-rose-400'
+                                ? 'text-[var(--fm-critical)]'
                                 : 'text-slate-500'
                           }`}
                         >
@@ -1694,7 +1767,7 @@ export const FactorySimLabPage: React.FC<{
                 <div className="overflow-x-auto -mx-4 px-4">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-500">
+                      <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-500">
                         <th className="pb-2 font-medium">SKU / Component</th>
                         <th className="pb-2 font-medium text-right">Qty / Job</th>
                         <th className="pb-2 font-medium text-right">Initial Stock</th>
@@ -1773,8 +1846,8 @@ export const FactorySimLabPage: React.FC<{
                             <td
                               className={`py-2 pr-3 text-right font-semibold ${
                                 res?.stockoutOccurred
-                                  ? 'text-rose-600 dark:text-rose-400'
-                                  : 'text-emerald-600 dark:text-emerald-400'
+                                  ? 'text-[var(--fm-critical)]'
+                                  : 'text-[var(--fm-success)]'
                               }`}
                             >
                               {res ? fmtNum(res.endingStock, 1) : '—'}
@@ -1821,7 +1894,7 @@ export const FactorySimLabPage: React.FC<{
                 formatValue={(v) => fmtMoney(v)}
               />
 
-              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-3 gap-3 text-xs font-mono tabular-nums">
+              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/55 grid grid-cols-3 gap-3 text-xs font-mono tabular-nums">
                 <div>
                   <div className="text-[11px] text-slate-500">Simulated WIP (L)</div>
                   <div className="font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
@@ -1879,14 +1952,14 @@ export const FactorySimLabPage: React.FC<{
             ) : (
               <div className="space-y-3">
                 {sweepSeedHash !== result.configHash && (
-                  <div className="text-[11px] text-amber-600 dark:text-amber-400 font-mono">
+                  <div className="text-[11px] text-[var(--fm-warning)] font-mono">
                     Configuration changed since sweep ran — click Run Sensitivity Sweep to refresh comparisons.
                   </div>
                 )}
                 <div className="overflow-x-auto -mx-4 px-4">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-500">
+                      <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-500">
                         <th className="pb-2 pr-3 font-medium">Engineering Intervention</th>
                         <th className="pb-2 pr-3 font-medium text-right">Throughput</th>
                         <th className="pb-2 pr-3 font-medium text-right">Throughput Δ</th>
@@ -1907,7 +1980,7 @@ export const FactorySimLabPage: React.FC<{
                           <td
                             className={`py-2.5 pr-3 text-right font-semibold ${
                               lv.throughputDeltaPct > 0.5
-                                ? 'text-emerald-600 dark:text-emerald-400'
+                                ? 'text-[var(--fm-success)]'
                                 : 'text-slate-500'
                             }`}
                           >
@@ -1921,7 +1994,7 @@ export const FactorySimLabPage: React.FC<{
                           <td className="py-2.5 pr-3 text-right">{fmtNum(lv.oeePct, 1)}%</td>
                           <td
                             className={`py-2.5 pr-3 text-right ${
-                              lv.costDeltaPerUnit < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+                              lv.costDeltaPerUnit < 0 ? 'text-[var(--fm-success)]' : 'text-[var(--fm-warning)]'
                             }`}
                           >
                             {lv.costDeltaPerUnit >= 0 ? '+' : ''}
@@ -2014,7 +2087,7 @@ export const FactorySimLabPage: React.FC<{
                   className={`rounded-lg border p-3 space-y-2 ${
                     row.isActive
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50'
+                      : 'border-slate-200 dark:border-slate-700/55 bg-slate-50/60 dark:bg-[#131d2f]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -2028,7 +2101,7 @@ export const FactorySimLabPage: React.FC<{
                       <span className="text-[11px] font-semibold text-[var(--accent)] shrink-0">Active</span>
                     )}
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-[11px] font-mono tabular-nums pt-1 border-t border-slate-200/70 dark:border-slate-800">
+                  <div className="grid grid-cols-3 gap-2 text-[11px] font-mono tabular-nums pt-1 border-t border-slate-200/70 dark:border-slate-700/55">
                     <div>
                       <span className="block font-sans text-slate-600 dark:text-slate-300">Throughput</span>
                       <span className="font-semibold">{fmtNum(row.res.throughputPerHour.mean, 2)}/hr</span>
@@ -2058,7 +2131,7 @@ export const FactorySimLabPage: React.FC<{
                         size="sm"
                         variant="ghost"
                         aria-label={`Delete scenario ${row.name}`}
-                        className="text-rose-600 dark:text-rose-400"
+                        className="text-[var(--fm-critical)]"
                         onClick={() => setPendingDeleteScenario({ id: row.id, name: row.name })}
                       >
                         <Trash2 className="h-3.5 w-3.5" /> Delete
@@ -2072,7 +2145,7 @@ export const FactorySimLabPage: React.FC<{
             <div className="hidden md:block overflow-x-auto -mx-4 px-4">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-600 dark:text-slate-300">
+                  <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-600 dark:text-slate-300">
                     <th scope="col" className="pb-2 font-medium">Scenario</th>
                     <th scope="col" className="pb-2 font-medium">Seed / Hash</th>
                     <th scope="col" className="pb-2 font-medium text-right">Throughput</th>
@@ -2118,7 +2191,7 @@ export const FactorySimLabPage: React.FC<{
                               type="button"
                               aria-label={`Delete scenario ${row.name}`}
                               onClick={() => setPendingDeleteScenario({ id: row.id, name: row.name })}
-                              className="p-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded cursor-pointer"
+                              className="p-1.5 text-[var(--fm-critical)] hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>

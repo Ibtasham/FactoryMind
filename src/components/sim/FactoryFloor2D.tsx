@@ -19,13 +19,13 @@ const STATE_STYLES: Record<
 > = {
   busy: {
     label: 'Running',
-    textCls: 'text-emerald-600 dark:text-emerald-400',
+    textCls: 'text-[var(--fm-success)]',
     borderCls: 'border-emerald-500/40',
     barCls: 'bg-emerald-500',
   },
   blocked: {
     label: 'Blocked',
-    textCls: 'text-amber-600 dark:text-amber-400',
+    textCls: 'text-[var(--fm-warning)]',
     borderCls: 'border-amber-500/50',
     barCls: 'bg-amber-500',
   },
@@ -37,7 +37,7 @@ const STATE_STYLES: Record<
   },
   down: {
     label: 'Breakdown',
-    textCls: 'text-rose-600 dark:text-rose-400',
+    textCls: 'text-[var(--fm-critical)]',
     borderCls: 'border-rose-500/60',
     barCls: 'bg-rose-500',
   },
@@ -93,7 +93,7 @@ export const FactoryFloor2D: React.FC<FactoryFloor2DProps> = React.memo(({
   return (
     <div className="space-y-4" data-testid="factory-floor-2d">
       {/* Timeline Playback Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 px-3.5 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-700/55 bg-slate-50/70 dark:bg-[#131d2f] px-3.5 py-2.5">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <Button
             size="sm"
@@ -156,7 +156,7 @@ export const FactoryFloor2D: React.FC<FactoryFloor2DProps> = React.memo(({
             <span
               className={
                 activeFrame.minMaterialCoverPct <= 10
-                  ? 'text-rose-600 dark:text-rose-400 font-semibold'
+                  ? 'text-[var(--fm-critical)] font-semibold'
                   : 'text-slate-600 dark:text-slate-300'
               }
             >
@@ -169,8 +169,8 @@ export const FactoryFloor2D: React.FC<FactoryFloor2DProps> = React.memo(({
       {/* Routing & Physical Layout Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-stretch">
         {/* Warehouse BOM Feed Bay */}
-        <div className="xl:col-span-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3 flex flex-col justify-between gap-2.5 min-w-0">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+        <div className="xl:col-span-3 rounded-lg border border-slate-200 dark:border-slate-700/55 bg-white dark:bg-[#19263a] p-3 flex flex-col justify-between gap-2.5 min-w-0">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-700/55 pb-2">
             <div className="min-w-0">
               <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">Material Feed Bay</div>
               <div className="text-[11px] text-slate-600 dark:text-slate-300">
@@ -200,7 +200,7 @@ export const FactoryFloor2D: React.FC<FactoryFloor2DProps> = React.memo(({
                       <span
                         className={
                           mat.stockoutOccurred
-                            ? 'text-rose-600 dark:text-rose-400 font-semibold'
+                            ? 'text-[var(--fm-critical)] font-semibold'
                             : 'text-slate-600 dark:text-slate-300'
                         }
                       >
@@ -219,7 +219,7 @@ export const FactoryFloor2D: React.FC<FactoryFloor2DProps> = React.memo(({
                 );
               })}
               {result.materialBottleneckSku && (
-                <div className="text-[11px] text-rose-600 dark:text-rose-400 font-mono pt-1">
+                <div className="text-[11px] text-[var(--fm-critical)] font-mono pt-1">
                   Starvation limit: {result.materialBottleneckSku} ({fmtNum(result.materialStarvedHours, 1)}h wait)
                 </div>
               )}
@@ -232,7 +232,7 @@ export const FactoryFloor2D: React.FC<FactoryFloor2DProps> = React.memo(({
             </div>
           )}
 
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
+          <div className="pt-2 border-t border-slate-100 dark:border-slate-700/55 flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
             <span>Arrival rate</span>
             <span className="text-slate-800 dark:text-slate-200 font-medium">
               {fmtNum(config.arrivalRatePerHour, 2)} jobs/hr
@@ -241,8 +241,8 @@ export const FactoryFloor2D: React.FC<FactoryFloor2DProps> = React.memo(({
         </div>
 
         {/* Workstations Flow Grid */}
-        <div className="xl:col-span-7 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3.5 flex flex-col justify-between gap-3 min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+        <div className="xl:col-span-7 rounded-lg border border-slate-200 dark:border-slate-700/55 bg-white dark:bg-[#19263a] p-3.5 flex flex-col justify-between gap-3 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-700/55 pb-2">
             <div className="min-w-0">
               <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                 Workstation Routing Blueprint
@@ -276,7 +276,7 @@ export const FactoryFloor2D: React.FC<FactoryFloor2DProps> = React.memo(({
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
                       : st.isBottleneck
                         ? 'border-rose-500/50 bg-rose-50/40 dark:bg-rose-950/20 hover:border-rose-500'
-                        : `${style.borderCls} bg-slate-50/60 dark:bg-slate-950/50 hover:border-slate-400 dark:hover:border-slate-600`
+                        : `${style.borderCls} bg-slate-50/60 dark:bg-[#131d2f] hover:border-slate-400 dark:hover:border-slate-600`
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -288,7 +288,7 @@ export const FactoryFloor2D: React.FC<FactoryFloor2DProps> = React.memo(({
                         {st.isBottleneck && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="text-rose-600 dark:text-rose-400 font-semibold">Bottleneck</span>
+                            <span className="text-[var(--fm-critical)] font-semibold">Bottleneck</span>
                           </>
                         )}
                       </div>
@@ -318,7 +318,7 @@ export const FactoryFloor2D: React.FC<FactoryFloor2DProps> = React.memo(({
                   </div>
 
                   {/* Buffer Queue & Cycle Time */}
-                  <div className="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
+                  <div className="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-700/50 flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
                     <span>
                       Buf {activeFrame ? fmtInt(frameQueue) : fmtNum(st.avgQueueLen, 1)}/{bufCap} ({fmtInt(qPct)}%)
                     </span>
@@ -330,7 +330,7 @@ export const FactoryFloor2D: React.FC<FactoryFloor2DProps> = React.memo(({
           </div>
 
           {config.routingMode === 'rework-loop' && (
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-700/55 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
               <span>
                 Rework loop active: {fmtNum(config.defectRatePct, 1)}% inspect fail → routes back to{' '}
                 {config.stations[config.reworkTargetStationIdx]?.id || 'S1'}
@@ -343,8 +343,8 @@ export const FactoryFloor2D: React.FC<FactoryFloor2DProps> = React.memo(({
         </div>
 
         {/* QC & Output Shipping Gate */}
-        <div className="xl:col-span-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3 flex flex-col justify-between gap-2.5 min-w-0">
-          <div className="border-b border-slate-100 dark:border-slate-800 pb-2">
+        <div className="xl:col-span-2 rounded-lg border border-slate-200 dark:border-slate-700/55 bg-white dark:bg-[#19263a] p-3 flex flex-col justify-between gap-2.5 min-w-0">
+          <div className="border-b border-slate-100 dark:border-slate-700/55 pb-2">
             <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">QC & Output Gate</div>
             <div className="text-[11px] text-slate-600 dark:text-slate-300">{result.observedHours}h observed</div>
           </div>
@@ -352,7 +352,7 @@ export const FactoryFloor2D: React.FC<FactoryFloor2DProps> = React.memo(({
           <div className="space-y-2.5 text-xs font-mono tabular-nums">
             <div>
               <div className="text-[11px] text-slate-600 dark:text-slate-300">Good units out</div>
-              <div className="text-lg font-semibold text-emerald-600 dark:text-emerald-400">
+              <div className="text-lg font-semibold text-[var(--fm-success)]">
                 {fmtInt(result.goodUnitsCompleted)}
               </div>
             </div>
@@ -364,19 +364,19 @@ export const FactoryFloor2D: React.FC<FactoryFloor2DProps> = React.memo(({
             </div>
             <div className="flex items-center justify-between text-[11px]">
               <span className="text-slate-600 dark:text-slate-300">Rework loops</span>
-              <span className="font-medium text-amber-600 dark:text-amber-400">
+              <span className="font-medium text-[var(--fm-warning)]">
                 {fmtNum(result.reworkCount, 1)}
               </span>
             </div>
             <div className="flex items-center justify-between text-[11px]">
               <span className="text-slate-600 dark:text-slate-300">Scrap exits</span>
-              <span className="font-medium text-rose-600 dark:text-rose-400">
+              <span className="font-medium text-[var(--fm-critical)]">
                 {fmtNum(result.scrapUnits, 1)}
               </span>
             </div>
           </div>
 
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
+          <div className="pt-2 border-t border-slate-100 dark:border-slate-700/55 text-[11px] font-mono tabular-nums text-slate-600 dark:text-slate-300">
             Staffing {result.operatorsAvailable}/{result.operatorsRequired} ops (
             {Math.round(result.effectiveStaffingRatio * 100)}%)
           </div>

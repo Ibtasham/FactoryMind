@@ -110,7 +110,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
               }
             }}
             placeholder="Search module, SKU (e.g. MOT-05HP), scenario, or help (e.g. OEE)..."
-            className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 pl-8 pr-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
+            className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#101827] pl-8 pr-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
           />
         </div>
 
@@ -118,7 +118,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
           <div
             role="listbox"
             aria-label="Search results"
-            className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-md max-h-80 overflow-y-auto"
+            className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-700/55 rounded-md max-h-80 overflow-y-auto"
           >
             {searchResults.map((res, idx) => {
               const selected = idx === cmdIndex;

@@ -7,7 +7,11 @@ import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const GEMINI_MODEL = 'gemini-4-hydrogen';
+export function getGeminiModel(): string {
+  const configured = (process.env.GEMINI_MODEL || '').trim();
+  return configured || 'gemini-4-hydrogen';
+}
+
 const PORT = Number(process.env.PORT || 3000);
 
 export function getConfiguredApiKey(): string | null {
@@ -111,8 +115,81 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function clampStr(v: unknown, maxLen: number): string {
+  if (typeof v !== 'string') return '';
+  return v.trim().slice(0, maxLen);
+}
+
+function sanitizeDossier(dossier: GroundingDossierInput) {
+  const safeFacts = Array.isArray(dossier.facts)
+    ? dossier.facts.slice(0, 16).map((f) => ({
+        label: clampStr(f?.label, 120),
+        value: clampStr(f?.value, 120),
+        unit: clampStr(f?.unit, 40),
+        sourceEngine: clampStr(f?.sourceEngine, 80),
+      }))
+    : [];
+  const safeTables = Array.isArray(dossier.tables)
+    ? dossier.tables.slice(0, 2).map((t) => ({
+        title: clampStr(t?.title, 120),
+        columns: Array.isArray(t?.columns) ? t.columns.slice(0, 10).map((c) => clampStr(c, 60)) : [],
+        rows: Array.isArray(t?.rows)
+          ? t.rows.slice(0, 12).map((r) => (Array.isArray(r) ? r.slice(0, 10).map((cell) => clampStr(cell, 100)) : []))
+          : [],
+      }))
+    : [];
+  return {
+    authoritativeHeadline: clampStr(dossier.authoritativeHeadline, 280),
+    intent: clampStr(dossier.intent, 80),
+    focusedSku: dossier.focusedSku ? clampStr(dossier.focusedSku, 64) : null,
+    activeAssemblySku: dossier.activeAssemblySku ? clampStr(dossier.activeAssemblySku, 64) : null,
+    deterministicSummary: Array.isArray(dossier.summaryBullets)
+      ? dossier.summaryBullets.slice(0, 8).map((s) => clampStr(s, 300))
+      : [],
+    verifiedFacts: safeFacts,
+    verifiedTables: safeTables,
+    assumptions: Array.isArray(dossier.assumptions)
+      ? dossier.assumptions.slice(0, 6).map((s) => clampStr(s, 240))
+      : [],
+    insufficientDataWarnings: Array.isArray(dossier.insufficientDataWarnings)
+      ? dossier.insufficientDataWarnings.slice(0, 6).map((s) => clampStr(s, 240))
+      : [],
+  };
+}
+
+function isAllowedOrigin(req: Request): boolean {
+  const origin = req.headers.origin;
+  if (!origin || typeof origin !== 'string') return true;
+  let parsed: URL;
+  try {
+    parsed = new URL(origin);
+  } catch {
+    return false;
+  }
+  const forwardedHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+  if (forwardedHost && parsed.host === forwardedHost) return true;
+  if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') return true;
+  const appUrl = (process.env.APP_URL || '').trim();
+  if (appUrl) {
+    try {
+      if (parsed.origin === new URL(appUrl).origin) return true;
+    } catch {
+      // ignore invalid APP_URL
+    }
+  }
+  return false;
+}
+
 export function createApp(options: CreateAppOptions = {}) {
   const app = express();
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
   app.use(express.json({ limit: '512kb' }));
 
   const rateLimitMax = Math.max(1, options.rateLimitMax ?? 20);
@@ -120,19 +197,26 @@ export function createApp(options: CreateAppOptions = {}) {
   const hitsByIp = new Map<string, number[]>();
 
   app.get('/api/health', (_req: Request, res: Response) => {
-    res.json({ ok: true, model: GEMINI_MODEL });
+    res.json({ ok: true, model: getGeminiModel() });
   });
 
   app.get('/api/assistant/status', (_req: Request, res: Response) => {
     const configured = Boolean(getConfiguredApiKey());
     res.json({
       geminiConfigured: configured,
-      model: GEMINI_MODEL,
+      model: getGeminiModel(),
       engineMode: configured ? 'hybrid-deterministic-and-gemini' : 'deterministic-only',
     });
   });
 
   app.post('/api/assistant/explain', async (req: Request, res: Response) => {
+    if (!isAllowedOrigin(req)) {
+      res.status(403).json({
+        code: 'FORBIDDEN_ORIGIN',
+        error: 'Cross-origin requests to /api/assistant/explain are not permitted.',
+      });
+      return;
+    }
     const clientIp = req.ip || req.socket?.remoteAddress || 'unknown';
     const now = Date.now();
     const recent = (hitsByIp.get(clientIp) || []).filter((ts) => now - ts < rateLimitWindowMs);
@@ -179,32 +263,16 @@ export function createApp(options: CreateAppOptions = {}) {
     }
 
     try {
-      const ai = new GoogleGenAI({
-        apiKey,
-        httpOptions: {
-          headers: {
-            'User-Agent': 'aistudio-build',
-          },
-        },
-      });
+      const modelName = getGeminiModel();
+      const ai = new GoogleGenAI({ apiKey });
 
       const promptPayload = {
         userQuestion: question,
-        authoritativeHeadline: dossier.authoritativeHeadline || '',
-        intent: dossier.intent || '',
-        focusedSku: dossier.focusedSku || null,
-        activeAssemblySku: dossier.activeAssemblySku || null,
-        deterministicSummary: Array.isArray(dossier.summaryBullets) ? dossier.summaryBullets.slice(0, 8) : [],
-        verifiedFacts: Array.isArray(dossier.facts) ? dossier.facts.slice(0, 16) : [],
-        verifiedTables: Array.isArray(dossier.tables) ? dossier.tables.slice(0, 2) : [],
-        assumptions: Array.isArray(dossier.assumptions) ? dossier.assumptions.slice(0, 6) : [],
-        insufficientDataWarnings: Array.isArray(dossier.insufficientDataWarnings)
-          ? dossier.insufficientDataWarnings.slice(0, 6)
-          : [],
+        ...sanitizeDossier(dossier),
       };
 
       const requestParams = {
-        model: GEMINI_MODEL,
+        model: modelName,
         contents: `Synthesize a clear, engineering-grade explanation strictly grounded on the following authoritative FactoryMind dossier:\n\n${JSON.stringify(promptPayload, null, 2)}`,
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
@@ -288,7 +356,7 @@ export function createApp(options: CreateAppOptions = {}) {
 
       const parsed = JSON.parse(rawText) as GeminiSynthesisOutput;
       res.json({
-        model: GEMINI_MODEL,
+        model: modelName,
         provenance: 'AI_SYNTHESIS_GROUNDED',
         synthesis: parsed,
       });

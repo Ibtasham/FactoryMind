@@ -57,7 +57,7 @@ export const DigitalTwin2DFallback: React.FC<DigitalTwin2DFallbackProps> = React
         data-testid="digital-twin-2d-fallback"
         className="w-full h-full flex flex-col justify-between p-4 pt-16 pb-20 overflow-y-auto bg-slate-50 dark:bg-[#0b1120] text-slate-900 dark:text-slate-100"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700/55 pb-2">
           <div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent)]">
               2D Schematic Engineering Projection · {spec.sku}
@@ -109,7 +109,7 @@ export const DigitalTwin2DFallback: React.FC<DigitalTwin2DFallbackProps> = React
                   className={`text-left rounded-lg border p-3 transition-all cursor-pointer ${
                     selected
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]'
-                      : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/90 hover:border-[var(--accent)]/60'
+                      : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#19263a] hover:border-[var(--accent)]/60'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -161,7 +161,7 @@ export const DigitalTwin2DFallback: React.FC<DigitalTwin2DFallbackProps> = React
       </div>
 
       {/* Zone B: Rear Warehouse Racks (R1..R3) */}
-      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/80 p-2.5">
+      <div className="rounded-lg border border-slate-200 dark:border-slate-700/55 bg-white/90 dark:bg-[#19263a] p-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-600 dark:text-slate-300 mb-2">
           <span>ZONE B · WAREHOUSE RACKS (R1–R3 · RACK-SHELF-BAY)</span>
           <span>{displaySkus.length} ACTIVE BINS</span>
@@ -198,7 +198,7 @@ export const DigitalTwin2DFallback: React.FC<DigitalTwin2DFallbackProps> = React
                 className={`text-left rounded border p-2 transition-colors cursor-pointer ${
                   selected
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 hover:border-slate-400 dark:hover:border-slate-600'
+                    : 'border-slate-200 dark:border-slate-700/55 bg-slate-50 dark:bg-[#131d2f] hover:border-slate-400 dark:hover:border-slate-600'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1 text-[10px] font-mono">
@@ -237,7 +237,7 @@ export const DigitalTwin2DFallback: React.FC<DigitalTwin2DFallbackProps> = React
       </div>
 
       {/* Zone A: Production Conveyor & Workstations */}
-      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/80 p-2.5">
+      <div className="rounded-lg border border-slate-200 dark:border-slate-700/55 bg-white/90 dark:bg-[#19263a] p-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-600 dark:text-slate-300 mb-2">
           <span>ZONE A · PRODUCTION CONVEYOR &amp; WORKSTATIONS</span>
           <span>{stations.length} STATIONS</span>
@@ -286,7 +286,7 @@ export const DigitalTwin2DFallback: React.FC<DigitalTwin2DFallbackProps> = React
                 className={`text-left rounded-lg border p-2.5 transition-colors cursor-pointer min-w-0 ${
                   selected
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 hover:border-slate-400 dark:hover:border-slate-600'
+                    : 'border-slate-200 dark:border-slate-700/55 bg-slate-50 dark:bg-[#131d2f] hover:border-slate-400 dark:hover:border-slate-600'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 min-w-0">

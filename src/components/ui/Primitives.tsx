@@ -9,6 +9,23 @@ import {
   MODEL_ASSUMPTIONS,
 } from '../../engine/uxHelpers';
 import { ToastMessage } from '../../store/StoreContext';
+export {
+  AlertBanner,
+  Badge,
+  Breadcrumbs,
+  DataTable,
+  PageHeader,
+  ProvenanceTag,
+  StatusDot,
+  StepIndicator,
+} from './DataDisplay';
+export type {
+  BreadcrumbItem,
+  DataTableColumn,
+  ProvenanceCategory,
+  SemanticTone,
+  StepItem,
+} from './DataDisplay';
 
 export const TermTooltip: React.FC<{
   termKey?: EngineeringTermKey;
@@ -124,7 +141,7 @@ export const TermTooltip: React.FC<{
             width: 'min(288px, calc(100vw - 24px))',
             transform: coords.placement === 'top' ? 'translateY(-100%)' : 'none',
           }}
-          className="z-[90] pointer-events-none rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2.5 text-left shadow-xl"
+          className="z-[90] pointer-events-none rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#19263a] p-2.5 text-left shadow-xl"
         >
           {title && (
             <span className="block text-[11px] font-semibold text-slate-900 dark:text-slate-100">
@@ -132,7 +149,7 @@ export const TermTooltip: React.FC<{
             </span>
           )}
           {eq && (
-            <span className="mt-1 block rounded bg-slate-100 dark:bg-slate-950 px-1.5 py-0.5 font-mono text-[10px] text-[var(--accent)] break-words">
+            <span className="mt-1 block rounded bg-slate-100 dark:bg-[#101827] px-1.5 py-0.5 font-mono text-[10px] text-[var(--accent)] break-words">
               {eq}
             </span>
           )}
@@ -153,13 +170,13 @@ export const Panel: React.FC<{
   className?: string;
 }> = ({ title, subtitle, actions, children, className = '' }) => (
   <section
-    className={`rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 shadow-xs transition-colors ${className}`}
+    className={`rounded-[12px] border border-[var(--fm-border)] bg-[var(--fm-surface)] shadow-[var(--fm-shadow-card)] transition-colors ${className}`}
   >
     {(title || actions) && (
-      <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800/80">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-[var(--fm-border)]">
         <div className="min-w-0">
-          {title && <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h2>}
-          {subtitle && <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{subtitle}</p>}
+          {title && <h2 className="text-sm font-semibold text-[var(--fm-text)]">{title}</h2>}
+          {subtitle && <p className="text-xs text-[var(--fm-text-secondary)] mt-0.5">{subtitle}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </header>
@@ -178,35 +195,44 @@ export const StatCard: React.FC<{
 }> = ({ label, value, sub, tone = 'neutral', termKey, tooltip }) => {
   const toneCls =
     tone === 'good'
-      ? 'text-emerald-700 dark:text-emerald-400'
+      ? 'text-[var(--fm-success)]'
       : tone === 'warn'
-        ? 'text-amber-700 dark:text-amber-400'
+        ? 'text-[var(--fm-warning)]'
         : tone === 'bad'
-          ? 'text-rose-700 dark:text-rose-400'
-          : 'text-slate-600 dark:text-slate-300';
+          ? 'text-[var(--fm-critical)]'
+          : 'text-[var(--fm-text-secondary)]';
+  const barCls =
+    tone === 'good'
+      ? 'bg-[var(--fm-success)]'
+      : tone === 'warn'
+        ? 'bg-[var(--fm-warning)]'
+        : tone === 'bad'
+          ? 'bg-[var(--fm-critical)]'
+          : 'bg-transparent';
 
   return (
-    <div className="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 px-4 py-3.5 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
-      <div className="flex items-center justify-between gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+    <div className="relative overflow-hidden rounded-[12px] border border-[var(--fm-border)] bg-[var(--fm-surface)] px-4 py-3.5 shadow-[var(--fm-shadow-card)] hover:border-[var(--fm-border-strong)] transition-colors">
+      <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-[3px] ${barCls}`} />
+      <div className="flex items-center justify-between gap-1.5 text-[11px] font-medium uppercase tracking-wide text-[var(--fm-text-muted)]">
         <span className="truncate">{label}</span>
         {(termKey || tooltip) && (
           <TermTooltip termKey={termKey} label={tooltip ? label : undefined} description={tooltip} />
         )}
       </div>
-      <div className="mt-1 text-lg sm:text-xl font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-50 break-words">
+      <div className="mt-1.5 text-lg sm:text-[22px] font-semibold font-mono tabular-nums text-[var(--fm-text)] leading-tight break-words">
         {value}
       </div>
-      {sub && <div className={`mt-1 text-xs font-mono tabular-nums leading-snug ${toneCls}`}>{sub}</div>}
+      {sub && <div className={`mt-1 text-[11px] font-mono tabular-nums leading-snug ${toneCls}`}>{sub}</div>}
     </div>
   );
 };
 
 export const StatusLabel: React.FC<{ status: StockStatus }> = ({ status }) => {
   const map: Record<StockStatus, { label: string; cls: string }> = {
-    ok: { label: 'Healthy', cls: 'text-emerald-700 dark:text-emerald-400' },
-    reorder: { label: 'Reorder', cls: 'text-amber-700 dark:text-amber-400' },
-    critical: { label: 'Low stock', cls: 'text-rose-700 dark:text-rose-400' },
-    out: { label: 'Stockout', cls: 'text-rose-700 dark:text-rose-400 font-semibold' },
+    ok: { label: 'Healthy', cls: 'text-[var(--fm-success)]' },
+    reorder: { label: 'Reorder', cls: 'text-[var(--fm-warning)]' },
+    critical: { label: 'Low stock', cls: 'text-[var(--fm-critical)]' },
+    out: { label: 'Stockout', cls: 'text-[var(--fm-critical)] font-semibold' },
   };
   const m = map[status];
   return (
@@ -226,7 +252,7 @@ export const SegmentedControl: React.FC<{
   <div
     role="tablist"
     aria-label={ariaLabel}
-    className="inline-flex flex-wrap max-w-full rounded-md border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-950/60 p-0.5 gap-0.5"
+    className="inline-flex flex-wrap max-w-full rounded-[8px] border border-[var(--fm-border)] bg-[var(--fm-surface-sunken)] p-0.5 gap-0.5"
   >
     {options.map((opt) => {
       const active = opt.value === value;
@@ -237,10 +263,10 @@ export const SegmentedControl: React.FC<{
           role="tab"
           aria-selected={active}
           onClick={() => onChange(opt.value)}
-          className={`px-2.5 sm:px-3 py-1.5 min-h-[34px] sm:min-h-0 text-xs font-medium rounded-[4px] transition-colors cursor-pointer ${
+          className={`px-2.5 sm:px-3 py-1.5 min-h-[34px] sm:min-h-0 text-xs font-medium rounded-[6px] transition-colors cursor-pointer ${
             active
-              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
-              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-[var(--fm-surface-elevated)] text-[var(--fm-text)] shadow-xs border border-[var(--fm-border-strong)]/60'
+              : 'text-[var(--fm-text-muted)] hover:text-[var(--fm-text)] border border-transparent'
           }`}
         >
           {opt.label}
@@ -257,19 +283,19 @@ export const Button: React.FC<
   }
 > = ({ variant = 'secondary', size = 'md', className = '', children, ...props }) => {
   const base =
-    'inline-flex items-center justify-center gap-1.5 font-medium rounded-md transition-colors disabled:opacity-45 disabled:pointer-events-none cursor-pointer';
+    'inline-flex items-center justify-center gap-1.5 font-medium rounded-[7px] transition-colors disabled:opacity-45 disabled:pointer-events-none cursor-pointer';
   const sz =
     size === 'sm'
       ? 'px-2.5 py-1.5 min-h-[34px] sm:min-h-0 text-xs'
       : 'px-3.5 py-2 min-h-[38px] sm:min-h-0 text-xs';
   const vr =
     variant === 'primary'
-      ? 'text-white bg-[var(--accent)] hover:opacity-90'
+      ? 'text-white bg-[var(--accent)] hover:bg-[var(--accent-hover)] shadow-xs'
       : variant === 'danger'
-        ? 'text-white bg-rose-600 hover:bg-rose-500'
+        ? 'text-white bg-[var(--fm-critical)] hover:opacity-90'
         : variant === 'ghost'
-          ? 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-          : 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800';
+          ? 'text-[var(--fm-text-secondary)] hover:text-[var(--fm-text)] hover:bg-[var(--fm-surface-elevated)]'
+          : 'border border-[var(--fm-border-strong)] bg-[var(--fm-surface-elevated)] text-[var(--fm-text)] hover:border-[var(--accent)]/60 hover:bg-[var(--fm-surface)]';
   return (
     <button className={`${base} ${sz} ${vr} ${className}`} {...props}>
       {children}
@@ -310,7 +336,7 @@ export const Field: React.FC<{
           })
         : children}
       {error && (
-        <p id={errorId} role="alert" className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+        <p id={errorId} role="alert" className="text-[11px] font-medium text-[var(--fm-critical)]">
           {error}
         </p>
       )}
@@ -322,11 +348,11 @@ export const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ c
   const hasErr = Boolean(props['aria-invalid']);
   return (
     <input
-      className={`w-full rounded-md border min-h-[38px] sm:min-h-[32px] ${
+      className={`w-full rounded-[6px] border min-h-[38px] sm:min-h-[34px] ${
         hasErr
-          ? 'border-rose-500 dark:border-rose-400 focus:ring-rose-500/35'
-          : 'border-slate-200 dark:border-slate-700 focus:ring-[var(--accent)]/40'
-      } bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono tabular-nums focus:outline-none focus:ring-2 ${className}`}
+          ? 'border-[var(--fm-critical)] focus:ring-[var(--fm-critical)]/30'
+          : 'border-[var(--fm-border-strong)] focus:ring-[var(--accent)]/40'
+      } bg-[var(--fm-surface-sunken)] px-2.5 py-1.5 text-xs text-[var(--fm-text)] font-mono tabular-nums placeholder:text-[var(--fm-text-muted)] focus:outline-none focus:ring-2 ${className}`}
       {...props}
     />
   );
@@ -336,11 +362,11 @@ export const Select: React.FC<React.SelectHTMLAttributes<HTMLSelectElement>> = (
   const hasErr = Boolean(props['aria-invalid']);
   return (
     <select
-      className={`w-full rounded-md border min-h-[38px] sm:min-h-[32px] ${
+      className={`w-full rounded-[6px] border min-h-[38px] sm:min-h-[34px] ${
         hasErr
-          ? 'border-rose-500 dark:border-rose-400 focus:ring-rose-500/35'
-          : 'border-slate-200 dark:border-slate-700 focus:ring-[var(--accent)]/40'
-      } bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 ${className}`}
+          ? 'border-[var(--fm-critical)] focus:ring-[var(--fm-critical)]/30'
+          : 'border-[var(--fm-border-strong)] focus:ring-[var(--accent)]/40'
+      } bg-[var(--fm-surface-sunken)] px-2.5 py-1.5 text-xs text-[var(--fm-text)] focus:outline-none focus:ring-2 ${className}`}
       {...props}
     />
   );
@@ -351,9 +377,9 @@ export const EmptyState: React.FC<{ title: string; message: string; action?: Rea
   message,
   action,
 }) => (
-  <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-700 p-6 sm:p-8 text-center">
-    <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</div>
-    <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 max-w-md mx-auto leading-relaxed">{message}</p>
+  <div className="rounded-[12px] border border-dashed border-[var(--fm-border-strong)] bg-[var(--fm-surface)]/60 p-6 sm:p-8 text-center">
+    <div className="text-sm font-semibold text-[var(--fm-text)]">{title}</div>
+    <p className="mt-1 text-xs text-[var(--fm-text-secondary)] max-w-md mx-auto leading-relaxed">{message}</p>
     {action && <div className="mt-4">{action}</div>}
   </div>
 );
@@ -365,13 +391,13 @@ export const ErrorBanner: React.FC<{
 }> = ({ title = 'Unable to compute result', message, action }) => (
   <div
     role="alert"
-    className="rounded-lg border border-rose-300/80 dark:border-rose-800/80 bg-rose-50/70 dark:bg-rose-950/35 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+    className="rounded-[10px] border border-[var(--fm-critical)]/35 bg-[var(--fm-critical-soft)] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
   >
     <div className="flex items-start gap-2.5 min-w-0">
-      <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+      <AlertTriangle className="h-4 w-4 text-[var(--fm-critical)] shrink-0 mt-0.5" />
       <div className="min-w-0">
-        <div className="text-xs font-semibold text-rose-800 dark:text-rose-300">{title}</div>
-        <p className="text-xs text-rose-700 dark:text-rose-300/90 mt-0.5 leading-relaxed">{message}</p>
+        <div className="text-xs font-semibold text-[var(--fm-text)]">{title}</div>
+        <p className="text-xs text-[var(--fm-text-secondary)] mt-0.5 leading-relaxed">{message}</p>
       </div>
     </div>
     {action && <div className="shrink-0">{action}</div>}
@@ -388,9 +414,9 @@ export const RelatedModulesBar: React.FC<{
     <nav
       aria-label="Related engineering workflows"
       data-testid="related-modules-bar"
-      className="mt-6 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900/70 p-3.5 sm:p-4 no-print"
+      className="mt-6 rounded-[12px] border border-[var(--fm-border)] bg-[var(--fm-surface)] p-3.5 sm:p-4 no-print"
     >
-      <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2.5">
+      <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[var(--fm-text-muted)] mb-2.5">
         <Compass className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
         <span>Connected Engineering Workflows</span>
       </div>
@@ -400,17 +426,17 @@ export const RelatedModulesBar: React.FC<{
             key={lnk.route}
             type="button"
             onClick={() => onNavigate(lnk.route)}
-            className="group text-left rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 hover:border-[var(--accent)]/60 px-3 py-2.5 transition-colors flex items-center justify-between gap-2 cursor-pointer"
+            className="group text-left rounded-[8px] border border-[var(--fm-border)] bg-[var(--fm-surface-sunken)] hover:border-[var(--accent)]/60 px-3 py-2.5 transition-colors flex items-center justify-between gap-2 cursor-pointer"
           >
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 group-hover:text-[var(--accent)] transition-colors truncate">
+              <div className="text-xs font-semibold text-[var(--fm-text)] group-hover:text-[var(--accent)] transition-colors truncate">
                 {lnk.label}
               </div>
-              <div className="text-[11px] text-slate-600 dark:text-slate-300 truncate mt-0.5">
+              <div className="text-[11px] text-[var(--fm-text-secondary)] truncate mt-0.5">
                 {lnk.reason}
               </div>
             </div>
-            <ArrowRight className="h-3.5 w-3.5 text-slate-400 group-hover:text-[var(--accent)] shrink-0 transition-colors" />
+            <ArrowRight className="h-3.5 w-3.5 text-[var(--fm-text-muted)] group-hover:text-[var(--accent)] shrink-0 transition-colors" />
           </button>
         ))}
       </div>
@@ -420,24 +446,24 @@ export const RelatedModulesBar: React.FC<{
 
 export const ModuleSkeleton: React.FC<{ label?: string }> = ({ label = 'Loading engineering module…' }) => (
   <div role="status" aria-label={label} className="space-y-4">
-    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4">
-      <div className="h-4 w-48 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
-      <div className="h-3 w-72 max-w-full rounded bg-slate-100 dark:bg-slate-800/70 mt-2 animate-pulse" />
+    <div className="rounded-[12px] border border-[var(--fm-border)] bg-[var(--fm-surface)] p-4">
+      <div className="h-4 w-48 rounded bg-[var(--fm-surface-elevated)] animate-pulse" />
+      <div className="h-3 w-72 max-w-full rounded bg-[var(--fm-surface-sunken)] mt-2 animate-pulse" />
     </div>
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
       {[0, 1, 2, 3].map((k) => (
         <div
           key={k}
-          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-4 space-y-2"
+          className="rounded-[12px] border border-[var(--fm-border)] bg-[var(--fm-surface)] p-4 space-y-2"
         >
-          <div className="h-3 w-24 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
-          <div className="h-6 w-32 rounded bg-slate-100 dark:bg-slate-800/70 animate-pulse" />
+          <div className="h-3 w-24 rounded bg-[var(--fm-surface-elevated)] animate-pulse" />
+          <div className="h-6 w-32 rounded bg-[var(--fm-surface-sunken)] animate-pulse" />
         </div>
       ))}
     </div>
-    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-6">
-      <div className="h-44 w-full rounded bg-slate-100 dark:bg-slate-800/60 animate-pulse" />
-      <div className="mt-3 text-xs font-mono text-slate-600 dark:text-slate-300">{label}</div>
+    <div className="rounded-[12px] border border-[var(--fm-border)] bg-[var(--fm-surface)] p-6">
+      <div className="h-44 w-full rounded bg-[var(--fm-surface-sunken)] animate-pulse" />
+      <div className="mt-3 text-xs font-mono text-[var(--fm-text-muted)]">{label}</div>
     </div>
   </div>
 );
@@ -448,22 +474,22 @@ export const DatasetProvenanceIndicator: React.FC<{
 }> = ({ provenance, onManage }) => {
   const toneCls =
     provenance.kind === 'demo'
-      ? 'text-blue-700 dark:text-blue-400'
+      ? 'text-[var(--accent)]'
       : provenance.kind === 'modified-demo'
-        ? 'text-amber-700 dark:text-amber-400'
+        ? 'text-[var(--fm-warning)]'
         : provenance.kind === 'custom'
-          ? 'text-emerald-700 dark:text-emerald-400'
-          : 'text-slate-600 dark:text-slate-300';
+          ? 'text-[var(--fm-success)]'
+          : 'text-[var(--fm-text-secondary)]';
 
   return (
     <div
       data-testid="dataset-provenance-banner"
-      className="rounded-lg border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+      className="rounded-[10px] border border-[var(--fm-border)] bg-[var(--fm-surface)] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
         <span className={`font-semibold ${toneCls}`}>{provenance.label}</span>
-        <span aria-hidden="true" className="text-slate-400">·</span>
-        <span className="text-slate-600 dark:text-slate-300">{provenance.summary}</span>
+        <span aria-hidden="true" className="text-[var(--fm-text-muted)]">·</span>
+        <span className="text-[var(--fm-text-secondary)]">{provenance.summary}</span>
       </div>
       {onManage && (
         <button
@@ -471,7 +497,7 @@ export const DatasetProvenanceIndicator: React.FC<{
           onClick={onManage}
           className="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer shrink-0"
         >
-          Import / Reset data
+          Manage data
         </button>
       )}
     </div>
@@ -489,7 +515,7 @@ export const AssumptionPanel: React.FC<{
   return (
     <section
       aria-label={`Model assumptions for ${spec.title}`}
-      className="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-slate-50/75 dark:bg-slate-900/60"
+      className="rounded-xl border border-slate-200/90 dark:border-slate-700/50 bg-slate-50/75 dark:bg-[#19263a]"
     >
       <button
         type="button"
@@ -509,8 +535,8 @@ export const AssumptionPanel: React.FC<{
         </span>
       </button>
       {open && (
-        <div className="px-4 pb-3.5 pt-1 border-t border-slate-200/70 dark:border-slate-800/70 space-y-2 text-xs">
-          <div className="font-mono text-[11px] text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-950 px-3 py-2 rounded border border-slate-200 dark:border-slate-800 overflow-x-auto">
+        <div className="px-4 pb-3.5 pt-1 border-t border-slate-200/70 dark:border-slate-700/50 space-y-2 text-xs">
+          <div className="font-mono text-[11px] text-slate-800 dark:text-slate-200 bg-white dark:bg-[#101827] px-3 py-2 rounded border border-slate-200 dark:border-slate-700/55 overflow-x-auto">
             {spec.formula}
           </div>
           <div className="text-[11px] text-slate-600 dark:text-slate-300">
@@ -521,7 +547,7 @@ export const AssumptionPanel: React.FC<{
               <li key={a}>{a}</li>
             ))}
           </ul>
-          <div className="text-[11px] text-amber-700 dark:text-amber-400 font-medium">
+          <div className="text-[11px] text-[var(--fm-warning)] font-medium">
             Caveat: {spec.caveats}
           </div>
         </div>
@@ -619,15 +645,15 @@ export const Modal: React.FC<{
         aria-labelledby={titleId}
         aria-describedby={subtitle ? descId : undefined}
         tabIndex={-1}
-        className={`w-full ${maxWidth} max-h-[92vh] sm:max-h-[90vh] flex flex-col rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl focus:outline-none`}
+        className={`w-full ${maxWidth} max-h-[92vh] sm:max-h-[90vh] flex flex-col rounded-[12px] border border-[var(--fm-border-strong)] bg-[var(--fm-surface)] shadow-[var(--fm-shadow-elevated)] focus:outline-none`}
       >
-        <div className="flex items-start justify-between gap-3 px-3.5 sm:px-4 py-3 border-b border-slate-100 dark:border-slate-800 shrink-0">
+        <div className="flex items-start justify-between gap-3 px-4 py-3 border-b border-[var(--fm-border)] shrink-0">
           <div className="min-w-0">
-            <h3 id={titleId} className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <h3 id={titleId} className="text-sm font-semibold text-[var(--fm-text)]">
               {title}
             </h3>
             {subtitle && (
-              <p id={descId} className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-snug">
+              <p id={descId} className="text-xs text-[var(--fm-text-secondary)] mt-0.5 leading-snug">
                 {subtitle}
               </p>
             )}
@@ -636,7 +662,7 @@ export const Modal: React.FC<{
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-md p-1.5 min-h-[34px] min-w-[34px] flex items-center justify-center text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+            className="rounded-md p-1.5 min-h-[34px] min-w-[34px] flex items-center justify-center text-[var(--fm-text-muted)] hover:text-[var(--fm-text)] hover:bg-[var(--fm-surface-elevated)] cursor-pointer shrink-0"
           >
             <X className="h-4 w-4" />
           </button>
@@ -669,7 +695,7 @@ export const ConfirmDialog: React.FC<{
   <Modal open={open} onClose={onClose} title={title} maxWidth="max-w-md">
     <div className="space-y-4">
       <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{message}</p>
-      <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+      <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700/55">
         <Button type="button" variant="ghost" onClick={onClose}>
           {cancelLabel}
         </Button>
@@ -705,16 +731,16 @@ export const ToastContainer: React.FC<{
         <div
           key={t.id}
           role={t.type === 'error' ? 'alert' : 'status'}
-          className="pointer-events-auto flex items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-xs shadow-lg"
+          className="pointer-events-auto flex items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#19263a] px-3.5 py-2.5 text-xs shadow-lg"
         >
           <span
             className={
               t.type === 'error'
-                ? 'text-rose-700 dark:text-rose-400 font-medium'
+                ? 'text-[var(--fm-critical)] font-medium'
                 : t.type === 'warn'
-                  ? 'text-amber-700 dark:text-amber-400 font-medium'
+                  ? 'text-[var(--fm-warning)] font-medium'
                   : t.type === 'success'
-                    ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                    ? 'text-[var(--fm-success)] font-medium'
                     : 'text-slate-700 dark:text-slate-200'
             }
           >

@@ -187,24 +187,22 @@ export function analyzeGraph(tasks: ReadonlyArray<LineBalTaskInput>): GraphAnaly
     }
   }
 
+  // True Helgeson-Birnie Ranked Positional Weight: t.time + sum of all transitive successor task times.
   const pw: Record<string, number> = {};
-  ts.forEach((t) => {
-    pw[t.id] = t.time;
-  });
-  for (let it = 0; it <= ts.length; it++) {
-    let ch = false;
-    for (const t of ts) {
-      let best = 0;
-      for (const s of t.successors) {
-        if (byId[s] && pw[s] != null) best = Math.max(best, pw[s]);
-      }
-      const npw = t.time + best;
-      if (npw > pw[t.id] + 1e-9) {
-        pw[t.id] = npw;
-        ch = true;
+  for (const t of ts) {
+    const seen = new Set<string>([t.id]);
+    const stack = [...t.successors];
+    let weight = t.time;
+    while (stack.length > 0) {
+      const sid = stack.pop()!;
+      if (seen.has(sid) || !byId[sid]) continue;
+      seen.add(sid);
+      weight += byId[sid].time;
+      for (const nextId of byId[sid].successors) {
+        if (!seen.has(nextId)) stack.push(nextId);
       }
     }
-    if (!ch) break;
+    pw[t.id] = weight;
   }
 
   const visited = new Set<string>();

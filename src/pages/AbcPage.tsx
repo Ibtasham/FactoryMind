@@ -84,7 +84,7 @@ export const AbcPage: React.FC<{ onOpenProduct: (p: Product) => void }> = ({ onO
           <div>
             <div className="flex justify-between text-xs mb-1.5">
               <span className="font-medium text-slate-700 dark:text-slate-300">Class B cutoff</span>
-              <span className="font-mono tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
+              <span className="font-mono tabular-nums font-semibold text-[var(--fm-success)]">
                 Up to {bThreshold}% usage
               </span>
             </div>
@@ -96,7 +96,7 @@ export const AbcPage: React.FC<{ onOpenProduct: (p: Product) => void }> = ({ onO
               step={2}
               value={bThreshold}
               onChange={(e) => setSetting('abcB', Number(e.target.value))}
-              className="w-full accent-emerald-600"
+              className="w-full accent-[var(--accent)]"
             />
           </div>
         </div>
@@ -157,14 +157,14 @@ export const AbcPage: React.FC<{ onOpenProduct: (p: Product) => void }> = ({ onO
               r.cls === 'A'
                 ? 'text-blue-700 dark:text-blue-400 font-semibold'
                 : r.cls === 'B'
-                  ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
+                  ? 'text-[var(--fm-success)] font-semibold'
                   : 'text-slate-600 dark:text-slate-300';
             return (
               <button
                 key={r.id}
                 type="button"
                 onClick={() => onOpenProduct(r.ref)}
-                className="w-full text-left rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-3 space-y-1.5 cursor-pointer"
+                className="w-full text-left rounded-lg border border-slate-200 dark:border-slate-700/55 bg-slate-50/60 dark:bg-[#131d2f] p-3 space-y-1.5 cursor-pointer"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -175,7 +175,7 @@ export const AbcPage: React.FC<{ onOpenProduct: (p: Product) => void }> = ({ onO
                   </div>
                   <span className={`font-mono text-xs shrink-0 ${clsColor}`}>Class {r.cls}</span>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-[11px] font-mono tabular-nums pt-1 border-t border-slate-200/70 dark:border-slate-800">
+                <div className="grid grid-cols-3 gap-2 text-[11px] font-mono tabular-nums pt-1 border-t border-slate-200/70 dark:border-slate-700/55">
                   <div>
                     <span className="block font-sans text-slate-600 dark:text-slate-300">Annual usage</span>
                     <span className="font-semibold text-slate-900 dark:text-slate-100">{fmtMoney(r.usage)}</span>
@@ -197,7 +197,7 @@ export const AbcPage: React.FC<{ onOpenProduct: (p: Product) => void }> = ({ onO
         <div className="hidden md:block overflow-x-auto -mx-4 px-4">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-600 dark:text-slate-300">
+              <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-600 dark:text-slate-300">
                 <th scope="col" className="pb-2 font-medium">#</th>
                 <th scope="col" className="pb-2 font-medium">SKU / Product</th>
                 <th scope="col" className="pb-2 font-medium">Class</th>
@@ -214,7 +214,7 @@ export const AbcPage: React.FC<{ onOpenProduct: (p: Product) => void }> = ({ onO
                   r.cls === 'A'
                     ? 'text-blue-700 dark:text-blue-400 font-semibold'
                     : r.cls === 'B'
-                      ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
+                      ? 'text-[var(--fm-success)] font-semibold'
                       : 'text-slate-600 dark:text-slate-300';
                 return (
                   <tr key={r.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">

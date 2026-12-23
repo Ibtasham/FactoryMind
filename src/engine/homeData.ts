@@ -19,6 +19,7 @@ export type WorkbenchRouteId =
   | 'decision-lab'
   | 'line-balance'
   | 'spc'
+  | 'energy'
   | 'research'
   | 'ledger'
   | 'brief'

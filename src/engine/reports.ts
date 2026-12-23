@@ -3,7 +3,7 @@
  * Pure TypeScript, zero DOM dependencies.
  */
 
-import { fmtCover, fmtInt, fmtMoney, fmtNum, shortDate } from './formatters.ts';
+import { escapeCsvCell, fmtCover, fmtInt, fmtMoney, fmtNum, shortDate } from './formatters.ts';
 import { abcAnalysis, AbcRow, abcSummary, StockStatus } from './ipe.ts';
 import { compareAlgorithms, getBenchmark, LineBalTaskInput } from './linebal.ts';
 import { LotRule, MrpItemInput, MrpPlanResult, mrpPlan } from './mrp.ts';
@@ -116,17 +116,10 @@ export interface OperationsReportSnapshot {
   };
 }
 
-function csvCell(v: unknown): string {
-  const raw = String(v == null ? '' : v);
-  const safe = /^[\t\r ]*[=+\-@]/.test(raw) ? `'${raw}` : raw;
-  if (/[",\r\n]/.test(safe)) return '"' + safe.replace(/"/g, '""') + '"';
-  return safe;
-}
-
 function buildCSV(headers: string[], rows: Array<Array<unknown>>): string {
-  const lines = [headers.map(csvCell).join(',')];
+  const lines = [headers.map(escapeCsvCell).join(',')];
   for (const row of rows) {
-    lines.push(row.map(csvCell).join(','));
+    lines.push(row.map(escapeCsvCell).join(','));
   }
   return lines.join('\r\n');
 }
@@ -623,7 +616,7 @@ export function productionMetricsToCSV(snapshot: OperationsReportSnapshot): stri
     ]);
   });
 
-  return rows.map((r) => r.map(csvCell).join(',')).join('\r\n');
+  return rows.map((r) => r.map(escapeCsvCell).join(',')).join('\r\n');
 }
 
 export function fullOperationsDossierCSV(snapshot: OperationsReportSnapshot): string {

@@ -13,6 +13,7 @@ import {
   StatusLabel,
   TermTooltip,
 } from '../components/ui/Primitives';
+import { CsvMappingModal } from '../components/modals/CsvMappingModal';
 import { fmtCover, fmtInt, fmtMoney } from '../engine/formatters';
 import { Product } from '../store/store';
 import { useStore } from '../store/StoreContext';
@@ -45,6 +46,7 @@ export const InventoryPage: React.FC<{
     title: string;
     details: string[];
   } | null>(null);
+  const [mapperOpen, setMapperOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const catList = useMemo(() => categories(), [categories]);
@@ -161,8 +163,11 @@ export const InventoryPage: React.FC<{
             <Button size="sm" variant="secondary" onClick={() => downloadFile('factorymind-template.csv', csvTemplate(), 'text/csv')}>
               Template
             </Button>
+            <Button size="sm" variant="secondary" onClick={() => setMapperOpen(true)}>
+              <Upload className="h-3.5 w-3.5" /> Map ERP CSV
+            </Button>
             <Button size="sm" variant="secondary" onClick={() => fileRef.current?.click()}>
-              <Upload className="h-3.5 w-3.5" /> Import CSV
+              <Upload className="h-3.5 w-3.5" /> Quick CSV
             </Button>
             <Button size="sm" variant="secondary" onClick={() => downloadFile('factorymind-inventory.csv', exportProductsCSV(), 'text/csv')}>
               <Download className="h-3.5 w-3.5" /> Export CSV
@@ -236,7 +241,7 @@ export const InventoryPage: React.FC<{
                 return (
                   <div
                     key={p.id}
-                    className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-3 space-y-2.5"
+                    className="rounded-lg border border-slate-200 dark:border-slate-700/55 bg-slate-50/60 dark:bg-[#131d2f] p-3 space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <button
@@ -265,7 +270,7 @@ export const InventoryPage: React.FC<{
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 text-[11px] font-mono tabular-nums pt-1 border-t border-slate-200/70 dark:border-slate-800">
+                    <div className="grid grid-cols-3 gap-2 text-[11px] font-mono tabular-nums pt-1 border-t border-slate-200/70 dark:border-slate-700/55">
                       <div>
                         <span className="block font-sans text-slate-600 dark:text-slate-300">EOQ</span>
                         <span className="font-semibold text-slate-900 dark:text-slate-100">{fmtInt(m.eoq.Q)}</span>
@@ -285,7 +290,7 @@ export const InventoryPage: React.FC<{
                         <Eye className="h-3.5 w-3.5" /> View
                       </Button>
                       <Button size="sm" variant="secondary" onClick={() => onMoveStock(p, 'in')} aria-label={`Receive ${p.sku}`}>
-                        <PackagePlus className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" /> In
+                        <PackagePlus className="h-3.5 w-3.5 text-[var(--fm-success)]" /> In
                       </Button>
                       <Button
                         size="sm"
@@ -294,7 +299,7 @@ export const InventoryPage: React.FC<{
                         onClick={() => onMoveStock(p, 'out')}
                         aria-label={`Issue ${p.sku}`}
                       >
-                        <PackageMinus className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" /> Out
+                        <PackageMinus className="h-3.5 w-3.5 text-[var(--fm-warning)]" /> Out
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => onEditProduct(p)} aria-label={`Edit ${p.sku}`}>
                         <Edit3 className="h-3.5 w-3.5" />
@@ -304,7 +309,7 @@ export const InventoryPage: React.FC<{
                         variant="ghost"
                         onClick={() => setDeleteTarget(p)}
                         aria-label={`Delete ${p.sku}`}
-                        className="text-rose-600 dark:text-rose-400"
+                        className="text-[var(--fm-critical)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -318,7 +323,7 @@ export const InventoryPage: React.FC<{
             <div className="hidden md:block overflow-x-auto -mx-4 px-4">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-600 dark:text-slate-300">
+                  <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-600 dark:text-slate-300">
                     <th scope="col" className="pb-2 pr-3 font-medium whitespace-nowrap">SKU / Name</th>
                     <th scope="col" className="pb-2 pr-3 font-medium whitespace-nowrap">Category</th>
                     <th scope="col" className="pb-2 pr-3 font-medium whitespace-nowrap">Status</th>
@@ -368,7 +373,7 @@ export const InventoryPage: React.FC<{
                               <span className="text-slate-600 dark:text-slate-300">/ {fmtInt(m.rop)}</span>
                             </span>
                             {m.sigmaFallback && (
-                              <span className="inline-flex items-center gap-0.5 text-[10px] font-mono text-amber-700 dark:text-amber-400">
+                              <span className="inline-flex items-center gap-0.5 text-[10px] font-mono text-[var(--fm-warning)]">
                                 ~σ
                                 <TermTooltip termKey="sigmaFallback" />
                               </span>
@@ -402,7 +407,7 @@ export const InventoryPage: React.FC<{
                               title="Receive stock"
                               aria-label={`Receive ${p.sku}`}
                               onClick={() => onMoveStock(p, 'in')}
-                              className="p-1.5 rounded text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 cursor-pointer"
+                              className="p-1.5 rounded text-[var(--fm-success)] hover:bg-emerald-50 dark:hover:bg-emerald-950/50 cursor-pointer"
                             >
                               <PackagePlus className="h-3.5 w-3.5" />
                             </button>
@@ -412,7 +417,7 @@ export const InventoryPage: React.FC<{
                               aria-label={`Issue ${p.sku}`}
                               disabled={p.stock <= 0}
                               onClick={() => onMoveStock(p, 'out')}
-                              className="p-1.5 rounded text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50 disabled:opacity-30 cursor-pointer"
+                              className="p-1.5 rounded text-[var(--fm-warning)] hover:bg-amber-50 dark:hover:bg-amber-950/50 disabled:opacity-30 cursor-pointer"
                             >
                               <PackageMinus className="h-3.5 w-3.5" />
                             </button>
@@ -430,7 +435,7 @@ export const InventoryPage: React.FC<{
                               title="Delete SKU"
                               aria-label={`Delete ${p.sku}`}
                               onClick={() => setDeleteTarget(p)}
-                              className="p-1.5 rounded text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer"
+                              className="p-1.5 rounded text-[var(--fm-critical)] hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -471,6 +476,7 @@ export const InventoryPage: React.FC<{
         confirmLabel="Remove SKU"
         danger
       />
+      <CsvMappingModal open={mapperOpen} onClose={() => setMapperOpen(false)} />
     </div>
   );
 };

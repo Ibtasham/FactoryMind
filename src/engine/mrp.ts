@@ -214,12 +214,14 @@ export function lotSize(
     eoqQty = 0,
     periodDemand = 0,
     periodCount = 1,
+    upcomingNetReqs,
   }: {
     lotRule?: string;
     foqQty?: number;
     eoqQty?: number;
     periodDemand?: number;
     periodCount?: number;
+    upcomingNetReqs?: number[];
   } = {}
 ): { orderQty: number; lotRuleApplied: string; explanation: string } {
   const req = Math.max(0, num(netReq) || 0);
@@ -243,16 +245,21 @@ export function lotSize(
       break;
     }
     case 'poq': {
-      const pd = Math.max(0, num(periodDemand) || 0);
       const pc = Math.max(1, Math.round(num(periodCount) || 1));
-      if (pd <= 0) {
-        orderQty = req;
-      } else {
-        orderQty = Math.max(req, pd * pc);
-        const eoq = num(eoqQty) || 0;
-        if (eoq > 0) {
-          orderQty = Math.ceil(orderQty / eoq) * eoq;
+      if (Array.isArray(upcomingNetReqs) && upcomingNetReqs.length > 0) {
+        let sum = 0;
+        const limit = Math.min(pc, upcomingNetReqs.length);
+        for (let k = 0; k < limit; k++) {
+          sum += Math.max(0, num(upcomingNetReqs[k]) || 0);
         }
+        orderQty = Math.max(req, sum);
+      } else {
+        const pd = Math.max(0, num(periodDemand) || 0);
+        orderQty = pd <= 0 ? req : Math.max(req, pd * pc);
+      }
+      const eoq = num(eoqQty) || 0;
+      if (eoq > 0 && !(Array.isArray(upcomingNetReqs) && upcomingNetReqs.length > 0)) {
+        orderQty = Math.ceil(orderQty / eoq) * eoq;
       }
       break;
     }
@@ -416,7 +423,17 @@ export function buildTimePhasedMRP({
     const deficit = Math.max(0, safety - projectedOnHand);
     netReq[b] = roundTo(deficit, 4);
 
-    const ls = lotSize(netReq[b], { lotRule, foqQty, eoqQty, periodDemand, periodCount });
+    let upcomingNetReqs: number[] | undefined;
+    if (lotRule === 'poq' && netReq[b] > 0) {
+      const pc = Math.max(1, Math.round(num(periodCount) || 1));
+      upcomingNetReqs = [netReq[b]];
+      for (let k = 1; k < pc && b + k < count; k++) {
+        const futureGross = num(grossReqFn(b + k)) || 0;
+        const futureSr = srMap[b + k] || 0;
+        upcomingNetReqs.push(Math.max(0, futureGross - futureSr));
+      }
+    }
+    const ls = lotSize(netReq[b], { lotRule, foqQty, eoqQty, periodDemand, periodCount, upcomingNetReqs });
     plannedReceipt[b] = roundTo(ls.orderQty, 4);
 
     prevProjected = projectedOnHand + plannedReceipt[b];

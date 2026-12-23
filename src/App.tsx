@@ -49,6 +49,8 @@ const ResearchPage = lazy(() => import('./pages/ResearchPage').then((m) => ({ de
 const LineBalancePage = lazy(() => import('./pages/LineBalancePage').then((m) => ({ default: m.LineBalancePage })));
 const ProductionPage = lazy(() => import('./pages/ProductionPage').then((m) => ({ default: m.ProductionPage })));
 const SpcPage = lazy(() => import('./pages/SpcPage').then((m) => ({ default: m.SpcPage })));
+const EnergyPage = lazy(() => import('./pages/EnergyPage').then((m) => ({ default: m.EnergyPage })));
+const DataManagementPage = lazy(() => import('./pages/DataManagementPage').then((m) => ({ default: m.DataManagementPage })));
 
 const VALID_ROUTES = new Set<RouteId>(['home', ...NAV_ITEMS.map((n) => n.id)]);
 
@@ -59,19 +61,20 @@ function parseHashRoute(): RouteId {
   return VALID_ROUTES.has(raw) ? raw : 'home';
 }
 
-function hasAutostartParam(): boolean {
+function hasSplashParam(): boolean {
   if (typeof window === 'undefined') return false;
   const search = window.location.search || '';
   const hashQuery = window.location.hash.includes('?') ? window.location.hash.split('?')[1] : '';
   return (
-    new URLSearchParams(search).get('autostart') === '1' ||
-    new URLSearchParams(hashQuery).get('autostart') === '1'
+    new URLSearchParams(search).get('splash') === '1' ||
+    new URLSearchParams(hashQuery).get('splash') === '1'
   );
 }
 
 function WorkbenchRoot() {
   const { settings, toasts, dismissToast, completeOnboardingStep } = useStore();
-  const [booting, setBooting] = useState(() => !hasAutostartParam());
+  // Open immediately to the workspace; splash screen remains available via ?splash=1 or Settings.
+  const [booting, setBooting] = useState(() => hasSplashParam());
   const [route, setRoute] = useState<RouteId>(() => parseHashRoute());
   const [formModal, setFormModal] = useState<{ open: boolean; product: Product | null }>({ open: false, product: null });
   const [detailProduct, setDetailProduct] = useState<Product | null>(null);
@@ -157,6 +160,7 @@ function WorkbenchRoot() {
         else if (k === 'i') navigate('inventory');
         else if (k === 'a') navigate('advisor');
         else if (k === 'r') navigate('reports');
+        else if (k === 'e') navigate('energy');
         else if (k === '3') navigate('models-3d');
         gPressedAt = 0;
       }
@@ -267,6 +271,7 @@ function WorkbenchRoot() {
               {route === 'decision-lab' && <DecisionLabPage />}
               {route === 'line-balance' && <LineBalancePage onNavigate={navigate} />}
               {route === 'spc' && <SpcPage />}
+              {route === 'energy' && <EnergyPage />}
               {route === 'research' && <ResearchPage />}
               {route === 'ledger' && <LedgerPage />}
               {route === 'brief' && <BriefPage onNavigate={navigate} />}
@@ -277,6 +282,7 @@ function WorkbenchRoot() {
                   onMoveStock={openMove}
                 />
               )}
+              {route === 'data-management' && <DataManagementPage onNavigate={navigate} />}
               {route === 'settings' && (
                 <SettingsPage
                   onOpenShortcuts={() => setShortcutsOpen(true)}

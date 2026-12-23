@@ -9,10 +9,16 @@ interface Finding {
 }
 
 const ROOT = process.cwd();
-const SRC_DIR = join(ROOT, 'src');
+const SCAN_DIRS = ['src', 'api', 'scripts'];
 
 function walkTsFiles(dir: string, out: string[] = []): string[] {
-  for (const entry of readdirSync(dir)) {
+  let entries: string[];
+  try {
+    entries = readdirSync(dir);
+  } catch {
+    return out;
+  }
+  for (const entry of entries) {
     const full = join(dir, entry);
     const st = statSync(full);
     if (st.isDirectory()) {
@@ -24,22 +30,32 @@ function walkTsFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-const RULES: Array<{ name: string; pattern: RegExp; excludeTests?: boolean }> = [
+const RULES: Array<{ name: string; pattern: RegExp; excludeTests?: boolean; excludeScripts?: boolean }> = [
   { name: 'no-window-alert', pattern: /\bwindow\.alert\s*\(/ },
   { name: 'no-window-confirm', pattern: /\bwindow\.confirm\s*\(/ },
   { name: 'no-window-prompt', pattern: /\bwindow\.prompt\s*\(/ },
   { name: 'no-window-open', pattern: /\bwindow\.open\s*\(/ },
   { name: 'no-eval', pattern: /\beval\s*\(/ },
   { name: 'no-new-function', pattern: /\bnew\s+Function\s*\(/ },
-  { name: 'no-console-log', pattern: /\bconsole\.log\s*\(/, excludeTests: true },
+  { name: 'no-console-log', pattern: /\bconsole\.log\s*\(/, excludeTests: true, excludeScripts: true },
 ];
 
-const files = walkTsFiles(SRC_DIR);
+const files: string[] = [];
+for (const dir of SCAN_DIRS) {
+  walkTsFiles(join(ROOT, dir), files);
+}
+const rootServer = join(ROOT, 'server.ts');
+try {
+  if (statSync(rootServer).isFile()) files.push(rootServer);
+} catch {
+  // ignore if absent
+}
 const findings: Finding[] = [];
 
 for (const file of files) {
   const rel = relative(ROOT, file);
   const isTest = /\.test\.(ts|tsx)$/.test(file);
+  const isScript = rel.startsWith('scripts/') || rel.startsWith('scripts\\');
   const lines = readFileSync(file, 'utf8').split(/\r?\n/);
 
   lines.forEach((lineText, idx) => {
@@ -47,6 +63,7 @@ for (const file of files) {
     if (trimmed.startsWith('//') || trimmed.startsWith('*')) return;
     for (const rule of RULES) {
       if (rule.excludeTests && isTest) continue;
+      if (rule.excludeScripts && isScript) continue;
       if (rule.pattern.test(lineText)) {
         findings.push({
           file: rel,

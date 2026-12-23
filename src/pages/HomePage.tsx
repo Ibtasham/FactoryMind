@@ -19,6 +19,7 @@ import {
   Sun,
   TrendingUp,
   X,
+  Zap,
 } from 'lucide-react';
 import { RealTimeMetricsWidget } from '../components/home/RealTimeMetricsWidget';
 import { RouteId } from '../components/layout/AppShell';
@@ -143,7 +144,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-[#080c0a] dark:text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[var(--fm-bg)] text-[var(--fm-text)]">
       <a
         href="#home-main"
         onClick={(e) => {
@@ -152,13 +153,13 @@ export const HomePage: React.FC<HomePageProps> = ({
           target?.focus();
           target?.scrollIntoView({ behavior: 'auto', block: 'start' });
         }}
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[80] focus:px-3 focus:py-2 focus:rounded-md focus:bg-[var(--accent)] focus:text-white focus:text-xs focus:font-semibold"
+        className="fm-skip-link"
       >
         Skip to main content
       </a>
 
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-[#18261f] bg-white/95 dark:bg-[#080c0a]/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-700/50 bg-white/95 dark:bg-[#202f45]/95 backdrop-blur">
         <div className="max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand */}
           <div className="flex items-center gap-4 lg:gap-6 min-w-0">
@@ -186,7 +187,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => go(item.id)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#13201a] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#202f45] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     {Icon && <Icon className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 shrink-0" />}
                     <span>{item.label}</span>
@@ -201,7 +202,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   aria-expanded={moreOpen}
                   aria-haspopup="menu"
                   onClick={() => setMoreOpen((v) => !v)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[13px] font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#13201a] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[13px] font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#202f45] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>More</span>
                   <ChevronDown className={`h-3.5 w-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
@@ -211,7 +212,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div
                     role="menu"
                     aria-label="Additional engineering modules"
-                    className="absolute left-0 mt-2 w-[340px] rounded-xl border border-slate-200 dark:border-[#1c2b23] bg-white dark:bg-[#0d1511] shadow-2xl p-2 z-50 grid grid-cols-1 gap-0.5 max-h-[75vh] overflow-y-auto"
+                    className="absolute left-0 mt-2 w-[340px] rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-[#202f45] shadow-2xl p-2 z-50 grid grid-cols-1 gap-0.5 max-h-[75vh] overflow-y-auto"
                   >
                     {HOME_MORE_NAV.map((item) => (
                       <button
@@ -219,7 +220,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         type="button"
                         role="menuitem"
                         onClick={() => go(item.id)}
-                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-[#15241c] transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-[#202f45] transition-colors flex items-center justify-between gap-2 cursor-pointer"
                       >
                         <div className="min-w-0">
                           <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
@@ -247,11 +248,11 @@ export const HomePage: React.FC<HomePageProps> = ({
               data-testid="home-search-trigger"
               onClick={onOpenCommandPalette}
               aria-label="Search modules, SKUs, scenarios and help"
-              className="inline-flex items-center justify-center gap-2 px-2 sm:px-2.5 py-1.5 min-h-[34px] min-w-[34px] sm:min-h-0 sm:min-w-0 rounded-lg border border-slate-200 dark:border-[#1e2e25] bg-slate-50 dark:bg-[#0d1411] text-xs text-slate-700 dark:text-slate-200 hover:border-[var(--accent)]/50 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-2 sm:px-2.5 py-1.5 min-h-[34px] min-w-[34px] sm:min-h-0 sm:min-w-0 rounded-lg border border-slate-200 dark:border-slate-700/60 bg-slate-50 dark:bg-[#202f45] text-xs text-slate-700 dark:text-slate-200 hover:border-[var(--accent)]/50 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
             >
               <Search className="h-3.5 w-3.5 shrink-0" />
               <span className="hidden sm:inline whitespace-nowrap">Search...</span>
-              <kbd className="hidden md:inline font-mono text-[10px] px-1.5 py-0.5 rounded bg-white dark:bg-[#142019] border border-slate-200 dark:border-[#24362c] text-slate-600 dark:text-slate-300 shrink-0">
+              <kbd className="hidden md:inline font-mono text-[10px] px-1.5 py-0.5 rounded bg-white dark:bg-[#202f45] border border-slate-200 dark:border-slate-600/70 text-slate-600 dark:text-slate-300 shrink-0">
                 ⌘K
               </kbd>
             </button>
@@ -261,7 +262,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => onOpenHelp()}
               aria-label="Equations and Help Reference"
               title="Equations & Help Reference"
-              className="hidden sm:inline-flex p-1.5 rounded-lg border border-slate-200 dark:border-[#1e2e25] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#13201a] transition-colors cursor-pointer"
+              className="hidden sm:inline-flex p-1.5 rounded-lg border border-slate-200 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#202f45] transition-colors cursor-pointer"
             >
               <HelpCircle className="h-4 w-4" />
             </button>
@@ -270,7 +271,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div
               role="group"
               aria-label="Color theme"
-              className="inline-flex items-center rounded-lg border border-slate-200 dark:border-[#1e2e25] bg-slate-100/80 dark:bg-[#0d1411] p-0.5"
+              className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700/60 bg-slate-100/80 dark:bg-[#202f45] p-0.5"
             >
               <button
                 type="button"
@@ -292,7 +293,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => setSetting('theme', 'dark')}
                 className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                   settings.theme === 'dark'
-                    ? 'bg-[#172820] text-[var(--accent)] shadow-xs'
+                    ? 'bg-[#202f45] text-[var(--accent)] shadow-xs'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
@@ -303,7 +304,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <button
               type="button"
               onClick={() => go('dashboard')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#13201a] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#202f45] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <LayoutDashboard className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span>Workbench</span>
@@ -314,7 +315,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="lg:hidden p-1.5 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-[#1e2e25] text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="lg:hidden p-1.5 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700/60 text-slate-700 dark:text-slate-200 cursor-pointer"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -323,20 +324,20 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* Mobile Navigation Panel */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-slate-200 dark:border-[#18261f] bg-white dark:bg-[#0a100d] px-4 py-3 space-y-2 max-h-[75vh] overflow-y-auto">
+          <div className="lg:hidden border-t border-slate-200 dark:border-slate-700/50 bg-white dark:bg-[#202f45] px-4 py-3 space-y-2 max-h-[75vh] overflow-y-auto">
             <div className="grid grid-cols-2 gap-1.5">
               {[...HOME_PRIMARY_NAV, { id: 'dashboard' as WorkbenchRouteId, label: 'Dashboard' }, { id: 'decision-assistant' as WorkbenchRouteId, label: 'Assistant' }, { id: 'production' as WorkbenchRouteId, label: 'MRP & BOM' }, { id: 'reports' as WorkbenchRouteId, label: 'Reports' }].map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => go(item.id)}
-                  className="text-left px-3 py-2 rounded-lg border border-slate-200 dark:border-[#1c2b23] text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-[var(--accent)]/60 cursor-pointer"
+                  className="text-left px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700/60 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-[var(--accent)]/60 cursor-pointer"
                 >
                   {item.label}
                 </button>
               ))}
             </div>
-            <div className="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-[#18261f]">
+            <div className="flex items-center justify-between pt-2 border-t border-slate-200/70 dark:border-slate-700/50">
               <button
                 type="button"
                 onClick={() => {
@@ -373,11 +374,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="mt-3 font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.07]"
                 style={{ fontSize: 'clamp(2rem, 4.1vw, 3.35rem)' }}
               >
-                Every machine, order, and SKU, simulated in sync.
+                Every machine, order, and SKU,{' '}
+                <span className="fm-gradient-text">simulated in sync.</span>
               </h1>
 
               <p className="mt-5 text-[15px] sm:text-[17px] leading-relaxed text-slate-600 dark:text-slate-300 max-w-2xl">
-                Deterministic inventory control, multi-level MRP, 12-model demand forecasting, discrete-event shop-floor simulation, and interactive 3D digital twin for{' '}
+                Deterministic inventory control, multi-level MRP, 12-model demand forecasting, discrete-event shop-floor simulation, energy &amp; carbon analytics, and interactive 3D digital twin for{' '}
                 <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">{fmtInt(metrics.skuCount)}</span>{' '}
                 plant SKUs across{' '}
                 <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">{fmtInt(metrics.workstationsCount)}</span>{' '}
@@ -407,7 +409,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <button
                   type="button"
                   onClick={() => go('decision-assistant')}
-                  className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-[#13201a] transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-[#202f45] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <MessageSquareText className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
                   <span>Ask Decision Assistant</span>
@@ -416,6 +418,15 @@ export const HomePage: React.FC<HomePageProps> = ({
 
               {/* Action Row 2 */}
               <div className="mt-3 flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => go('energy')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-semibold text-emerald-700 dark:text-[#3984f7] hover:bg-[#3984f7]/12 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Zap className="h-4 w-4 shrink-0" />
+                  <span>Energy &amp; Carbon</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => go('models-3d')}
@@ -438,7 +449,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             {/* Right Elevated Telemetry Card */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-slate-200 dark:border-[#1c2b23] bg-white dark:bg-[#0d1511] p-5 sm:p-6 shadow-sm">
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-[#202f45] p-5 sm:p-6 shadow-sm">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -456,28 +467,28 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 {/* 2x2 Metric Grid */}
                 <div className="grid grid-cols-2 gap-3 mt-5">
-                  <div className="rounded-xl border border-slate-200/80 dark:border-[#1a2820] bg-slate-50/75 dark:bg-[#080d0a] px-4 py-3.5">
+                  <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/75 dark:bg-[#202f45] px-4 py-3.5">
                     <div className="font-display text-2xl font-bold tabular-nums text-[var(--accent)]">
                       {fmtInt(metrics.skuCount)}
                     </div>
                     <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">Catalogued SKUs</div>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200/80 dark:border-[#1a2820] bg-slate-50/75 dark:bg-[#080d0a] px-4 py-3.5">
+                  <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/75 dark:bg-[#202f45] px-4 py-3.5">
                     <div className="font-display text-2xl font-bold tabular-nums text-[var(--accent)]">
                       {fmtInt(metrics.bomCount)}
                     </div>
                     <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">Multi-level BOMs</div>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200/80 dark:border-[#1a2820] bg-slate-50/75 dark:bg-[#080d0a] px-4 py-3.5">
+                  <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/75 dark:bg-[#202f45] px-4 py-3.5">
                     <div className="font-display text-2xl font-bold tabular-nums text-[var(--accent)]">
                       {fmtMoney(metrics.stockValue, 0)}
                     </div>
                     <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">On-hand stock value</div>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200/80 dark:border-[#1a2820] bg-slate-50/75 dark:bg-[#080d0a] px-4 py-3.5">
+                  <div className="rounded-xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/75 dark:bg-[#202f45] px-4 py-3.5">
                     <div className="font-display text-2xl font-bold tabular-nums text-[var(--accent)]">
                       {fmtInt(metrics.alertCount)}
                     </div>
@@ -486,7 +497,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
 
                 {/* Card Divider Row */}
-                <div className="mt-5 pt-4 border-t border-slate-200 dark:border-[#1c2b23] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="text-slate-600 dark:text-slate-400">
                     Instant local simulation — zero signup barrier.
                   </span>
@@ -504,13 +515,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <button
                   type="button"
                   onClick={onOpenCommandPalette}
-                  className="mt-3 w-full flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-[#1e2f26] bg-slate-50 dark:bg-[#080d0a] px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300 hover:border-[var(--accent)]/50 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
+                  className="mt-3 w-full flex items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-700/60 bg-slate-50 dark:bg-[#202f45] px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300 hover:border-[var(--accent)]/50 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                 >
                   <span className="flex items-center gap-2 min-w-0 truncate">
                     <Search className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
                     <span className="truncate">Jump anywhere with Quick Search</span>
                   </span>
-                  <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white dark:bg-[#132019] border border-slate-200 dark:border-[#24362c] shrink-0">
+                  <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white dark:bg-[#202f45] border border-slate-200 dark:border-slate-600/70 shrink-0">
                     ⌘K
                   </kbd>
                 </button>
@@ -522,7 +533,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* 5-Column KPI Proof Band */}
         <section
           aria-label="Live plant summary metrics"
-          className="border-y border-slate-200/80 dark:border-[#16221c] bg-white/60 dark:bg-[#0a100d]"
+          className="border-y border-slate-200/80 dark:border-slate-700/60 bg-white/60 dark:bg-[#202f45]"
         >
           <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 text-center">
             <div>
@@ -586,7 +597,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             {HOME_CAPABILITY_CARDS.map((card) => (
               <div
                 key={card.id}
-                className="rounded-2xl border border-slate-200 dark:border-[#1b2922] bg-white dark:bg-[#0d1511] p-6 flex flex-col justify-between transition-colors hover:border-[var(--accent)]/60"
+                className="rounded-2xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-[#202f45] p-6 flex flex-col justify-between transition-colors hover:border-[var(--accent)]/60"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
@@ -640,7 +651,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <button
                 type="button"
                 onClick={onOpenOnboarding}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-[#24362c] bg-white/80 dark:bg-[#0d1511] text-slate-800 dark:text-slate-200 hover:border-[var(--accent)] text-sm font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600/70 bg-white/80 dark:bg-[#202f45] text-slate-800 dark:text-slate-200 hover:border-[var(--accent)] text-sm font-semibold transition-colors cursor-pointer"
               >
                 <span>Take guided tour</span>
               </button>
@@ -650,8 +661,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       </main>
 
       {/* Multi-Column Footer */}
-      <footer className="bg-white dark:bg-[#080c0a] py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-[1320px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-slate-200 dark:border-[#18261f]">
+      <footer className="bg-white dark:bg-[#202f45] py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1320px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-slate-200 dark:border-slate-700/50">
           <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center gap-2.5">
               <img

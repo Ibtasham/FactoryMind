@@ -96,3 +96,28 @@ test('POST /api/assistant/explain returns 503 when key unset and enforces 429 ra
     }
   }
 });
+
+test('server emits baseline security headers and blocks untrusted cross-origin POST', async () => {
+  await withServer({}, async (baseUrl) => {
+    const res = await fetch(`${baseUrl}/api/health`);
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(res.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.equal(res.headers.get('x-powered-by'), null);
+
+    const blocked = await fetch(`${baseUrl}/api/assistant/explain`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Origin: 'https://evil-attacker.example',
+      },
+      body: JSON.stringify({
+        question: 'Test?',
+        groundingDossier: { authoritativeHeadline: 'Test' },
+      }),
+    });
+    assert.equal(blocked.status, 403);
+    const body = (await blocked.json()) as { code: string };
+    assert.equal(body.code, 'FORBIDDEN_ORIGIN');
+  });
+});
+

@@ -231,16 +231,16 @@ export const ProductFormModal: React.FC<{
               fieldErrors.historyText
                 ? 'border-rose-500 dark:border-rose-400 focus:ring-rose-500/35'
                 : 'border-slate-200 dark:border-slate-700 focus:ring-[var(--accent)]/40'
-            } bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2`}
+            } bg-white dark:bg-[#101827] px-2.5 py-1.5 text-xs font-mono text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2`}
           />
           {fieldErrors.historyText && (
-            <p id="sku-demand-history-err" role="alert" className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+            <p id="sku-demand-history-err" role="alert" className="text-[11px] font-medium text-[var(--fm-critical)]">
               {fieldErrors.historyText}
             </p>
           )}
         </div>
 
-        <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700/55">
           <Button type="button" variant="ghost" onClick={onClose}>
             Cancel
           </Button>
@@ -329,7 +329,7 @@ export const StockMoveModal: React.FC<{
         <Field label="Reference / Note">
           <Input value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
-        <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700/55">
           <Button type="button" variant="ghost" onClick={onClose}>
             Cancel
           </Button>
@@ -359,7 +359,7 @@ export const ProductDetailModal: React.FC<{
   return (
     <Modal open={open} onClose={onClose} title={`${product.sku} · ${product.name}`} subtitle={product.category} maxWidth="max-w-2xl">
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-700/55">
           <StatusLabel status={m.status} />
           <div className="flex flex-wrap gap-2">
             {onInspect3D && isAssemblySku(product.sku) && (
@@ -380,25 +380,25 @@ export const ProductDetailModal: React.FC<{
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded border border-slate-200 dark:border-slate-800 p-2.5">
+          <div className="rounded border border-slate-200 dark:border-slate-700/55 p-2.5">
             <div className="text-[11px] text-slate-600 dark:text-slate-300">On hand</div>
             <div className="text-sm font-semibold font-mono tabular-nums mt-0.5">
               {fmtInt(product.stock)} {product.unit}
             </div>
           </div>
-          <div className="rounded border border-slate-200 dark:border-slate-800 p-2.5">
+          <div className="rounded border border-slate-200 dark:border-slate-700/55 p-2.5">
             <div className="text-[11px] text-slate-600 dark:text-slate-300">Reorder point</div>
             <div className="text-sm font-semibold font-mono tabular-nums mt-0.5">
               {fmtInt(m.rop)} {product.unit}
             </div>
           </div>
-          <div className="rounded border border-slate-200 dark:border-slate-800 p-2.5">
+          <div className="rounded border border-slate-200 dark:border-slate-700/55 p-2.5">
             <div className="text-[11px] text-slate-600 dark:text-slate-300">Wilson EOQ</div>
             <div className="text-sm font-semibold font-mono tabular-nums mt-0.5">
               {fmtInt(m.eoq.Q)} {product.unit}
             </div>
           </div>
-          <div className="rounded border border-slate-200 dark:border-slate-800 p-2.5">
+          <div className="rounded border border-slate-200 dark:border-slate-700/55 p-2.5">
             <div className="text-[11px] text-slate-600 dark:text-slate-300">Stock value / Cover</div>
             <div className="text-sm font-semibold font-mono tabular-nums mt-0.5">
               {fmtMoney(m.stockValue)} · {fmtCover(m.monthsOfCover)}
@@ -407,7 +407,7 @@ export const ProductDetailModal: React.FC<{
         </div>
 
         {product.demandHistory.length > 1 && (
-          <div className="rounded border border-slate-200 dark:border-slate-800 p-3">
+          <div className="rounded border border-slate-200 dark:border-slate-700/55 p-3">
             <div className="text-xs font-medium text-slate-700 dark:text-slate-200 mb-2">
               12-month historical demand ({fmtNum(m.dBar, 1)} /day avg · {product.serviceLevel}% SL)
             </div>
@@ -422,11 +422,11 @@ export const ProductDetailModal: React.FC<{
         <div>
           <div className="text-xs font-medium text-slate-700 dark:text-slate-200 mb-2">Recent ledger activity</div>
           {txs.length ? (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-700/55 rounded">
               {txs.map((t) => (
                 <div key={t.id} className="flex items-center justify-between px-3 py-2 text-xs">
                   <div>
-                    <span className={t.type === 'in' ? 'text-emerald-700 dark:text-emerald-400 font-mono mr-2' : 'text-rose-700 dark:text-rose-400 font-mono mr-2'}>
+                    <span className={t.type === 'in' ? 'text-[var(--fm-success)] font-mono mr-2' : 'text-[var(--fm-critical)] font-mono mr-2'}>
                       {t.type === 'in' ? '+' : '−'}
                       {fmtInt(t.qty)}
                     </span>
@@ -496,7 +496,7 @@ export const BomEditorModal: React.FC<{
     >
       <div className="space-y-3">
         {lines.map((l, idx) => (
-          <div key={idx} className="space-y-1 pb-2.5 sm:pb-0 border-b sm:border-b-0 border-slate-100 dark:border-slate-800 last:border-b-0">
+          <div key={idx} className="space-y-1 pb-2.5 sm:pb-0 border-b sm:border-b-0 border-slate-100 dark:border-slate-700/55 last:border-b-0">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
               <div className="sm:col-span-7">
                 <Select
@@ -541,7 +541,7 @@ export const BomEditorModal: React.FC<{
               </div>
             </div>
             {lineErrors[idx] && (
-              <p role="alert" className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+              <p role="alert" className="text-[11px] font-medium text-[var(--fm-critical)]">
                 {lineErrors[idx]}
               </p>
             )}
@@ -552,7 +552,7 @@ export const BomEditorModal: React.FC<{
           + Add component line
         </Button>
 
-        <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-700/55">
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
@@ -585,7 +585,7 @@ export const ShortcutsModal: React.FC<{ open: boolean; onClose: () => void }> = 
         {rows.map(([keys, desc]) => (
           <div key={keys} className="flex items-center justify-between py-2 text-xs gap-4">
             <span className="text-slate-700 dark:text-slate-200">{desc}</span>
-            <kbd className="font-mono text-[11px] px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 shrink-0">
+            <kbd className="font-mono text-[11px] px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#101827] text-slate-800 dark:text-slate-200 shrink-0">
               {keys}
             </kbd>
           </div>

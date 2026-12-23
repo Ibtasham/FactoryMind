@@ -15,15 +15,15 @@ type SeverityFilter = 'all' | 'urgent' | 'warning' | 'watch';
 const SEVERITY_STYLES: Record<SmartAlertSeverity, { label: string; textClass: string }> = {
   imminent: {
     label: 'Imminent stockout',
-    textClass: 'text-rose-600 dark:text-rose-400',
+    textClass: 'text-[var(--fm-critical)]',
   },
   critical: {
     label: 'Critical · before lead time',
-    textClass: 'text-rose-600 dark:text-rose-400',
+    textClass: 'text-[var(--fm-critical)]',
   },
   warning: {
     label: 'Reorder soon',
-    textClass: 'text-amber-600 dark:text-amber-400',
+    textClass: 'text-[var(--fm-warning)]',
   },
   watch: {
     label: 'Trending watch',
@@ -123,7 +123,7 @@ export const SmartAlertsPanel: React.FC<{
         }
       >
         {/* Summary Telemetry Strip & Filter Controls */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-700/55">
           <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter smart alerts">
             {filterButtons.map((btn) => {
               const selected = filter === btn.id;
@@ -255,7 +255,7 @@ export const SmartAlertsPanel: React.FC<{
                       <span
                         className={
                           alert.demandShiftPct >= 5
-                            ? 'text-amber-600 dark:text-amber-400 font-medium'
+                            ? 'text-[var(--fm-warning)] font-medium'
                             : ''
                         }
                       >
@@ -306,7 +306,7 @@ export const SmartAlertsPanel: React.FC<{
         )}
 
         {filteredAlerts.length > 5 && (
-          <div className="pt-3 mt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+          <div className="pt-3 mt-2 border-t border-slate-100 dark:border-slate-700/55 flex items-center justify-between text-xs">
             <span className="text-slate-500 dark:text-slate-400">
               Showing {visibleAlerts.length} of {filteredAlerts.length} forecasted risks
             </span>

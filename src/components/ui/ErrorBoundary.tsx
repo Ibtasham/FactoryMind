@@ -30,9 +30,9 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       return (
         <div
           role="alert"
-          className="rounded-xl border border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 p-6 max-w-xl mx-auto my-8 space-y-3 shadow-xs"
+          className="rounded-xl border border-rose-300 dark:border-rose-800 bg-white dark:bg-[#19263a] p-6 max-w-xl mx-auto my-8 space-y-3 shadow-xs"
         >
-          <div className="flex items-center gap-2.5 text-rose-700 dark:text-rose-400">
+          <div className="flex items-center gap-2.5 text-[var(--fm-critical)]">
             <AlertTriangle className="h-5 w-5 shrink-0" />
             <h2 className="text-sm font-semibold">Module encountered an unexpected error</h2>
           </div>

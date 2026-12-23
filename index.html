@@ -2,12 +2,31 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FactoryMind — Inventory &amp; Production Engineering Workbench</title>
-    <meta name="description" content="Smart inventory control, EOQ/EPQ, multi-level MRP, 12-model demand forecasting, stochastic (Q,R) &amp; discrete-event production simulation, line balancing, 3D digital twin, and SPC quality workbench." />
-    <meta property="og:title" content="FactoryMind — Inventory &amp; Production Engineering Workbench" />
-    <meta property="og:description" content="Smart inventory control, EOQ/EPQ, multi-level MRP, 12-model demand forecasting, stochastic (Q,R) &amp; discrete-event production simulation, line balancing, 3D digital twin, and SPC quality workbench." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#101827" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3f6fa" media="(prefers-color-scheme: light)" />
+    <meta name="application-name" content="FactoryMind" />
+    <meta name="author" content="Md Ibtashamur Rahman" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <script>
+      // Apply saved theme + accent before first paint (prevents dark/light flash).
+      (function () {
+        try {
+          var raw = localStorage.getItem('factorymind.db.v3');
+          var s = raw ? (JSON.parse(raw).settings || {}) : {};
+          var root = document.documentElement;
+          root.classList.toggle('dark', s.theme !== 'light');
+          root.setAttribute('data-accent', s.accent || 'blue');
+        } catch (e) {}
+      })();
+    </script>
+    <title>FactoryMind — Industrial Intelligence Platform</title>
+    <meta name="description" content="Industrial Intelligence. Better Decisions. Measurable Impact. Inventory optimization, EOQ/EPQ, multi-level MRP, 12-model demand forecasting, discrete-event simulation, line balancing, 3D digital twin, SPC quality, ERP CSV mapping, and Energy &amp; Carbon analytics." />
+    <meta property="og:title" content="FactoryMind — Industrial Intelligence Platform" />
+    <meta property="og:description" content="Industrial Intelligence. Better Decisions. Measurable Impact. Inventory optimization, EOQ/EPQ, multi-level MRP, 12-model demand forecasting, discrete-event simulation, line balancing, 3D digital twin, SPC quality, ERP CSV mapping, and Energy &amp; Carbon analytics." />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FactoryMind" />
     <meta property="og:image" content="%BASE_URL%assets/aistudio/factorymind-og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="%BASE_URL%assets/aistudio/factorymind-og.png" />
@@ -17,8 +36,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-slate-50 text-slate-900 dark:bg-[#080c0a] dark:text-slate-100 antialiased selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-200">
+  <body class="bg-[#f3f6fa] text-slate-900 dark:bg-[#101827] dark:text-slate-100 antialiased selection:bg-[#3984f7]/25 selection:text-blue-900 dark:selection:text-blue-100">
     <div id="root"></div>
+    <noscript>FactoryMind needs JavaScript enabled to run its simulation engines in your browser.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

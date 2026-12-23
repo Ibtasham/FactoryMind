@@ -1,9 +1,45 @@
-# FactoryMind — Industrial & Production Engineering Workbench
+<div align="center">
 
-![FactoryMind — Engineering Workbench](public/assets/aistudio/factorymind-og.png)
+# FactoryMind
+
+### Industrial & Production Engineering Workbench
+
+*Inventory control · MRP · demand forecasting · discrete-event simulation · line balancing · SPC · 3D digital twin — all running in your browser.*
 
 [![Deploy FactoryMind to GitHub Pages](https://github.com/Ibtasham/FactoryMind/actions/workflows/deploy.yml/badge.svg)](https://github.com/Ibtasham/FactoryMind/actions/workflows/deploy.yml)
 [![Live App](https://img.shields.io/badge/Live-GitHub%20Pages-0ea5e9)](https://ibtasham.github.io/FactoryMind/)
+[![Tests](https://img.shields.io/badge/tests-118%20passing-10b981)](#development--verification)
+![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-WebGL-000000?logo=three.js&logoColor=white)
+
+[**Live demo**](https://ibtasham.github.io/FactoryMind/) · [**Source**](https://github.com/Ibtasham/FactoryMind) · Built by **Md Ibtashamur Rahman**, Industrial & Production Engineering, SUST
+
+<img src="docs/screenshots/home.jpg" alt="FactoryMind home page" width="860" />
+
+</div>
+
+---
+
+## Why this project exists
+
+Most Industrial Engineering coursework stops at formulas on paper. FactoryMind turns those formulas into a working decision-support system: change a lead time, break a machine, or double demand, and watch the **inventory policy, MRP plan, shop-floor simulation, and 3D plant twin** respond together from one shared, validated data model.
+
+It is built to show three things: **correct engineering maths** (every solver is tested against textbook closed forms), **real software craft** (strict TypeScript, pure engines, CI, a11y-minded UI), and **responsible AI** (an assistant that can explain results but never invent numbers or change data without approval).
+
+## Gallery
+
+| | |
+| :-: | :-: |
+| ![Dashboard](docs/screenshots/dashboard.jpg)<br/>**Operations dashboard**: valuation, stockout early-warning | ![Factory Sim](docs/screenshots/factory-sim.jpg)<br/>**Factory Simulation Lab**: DES, OEE, Monte Carlo |
+| ![3D twin](docs/screenshots/digital-twin-3d.jpg)<br/>**3D digital twin** synced to live DES telemetry | ![Scenario Studio](docs/screenshots/scenario-studio.jpg)<br/>**Scenario Studio**: counterfactual what-ifs |
+| ![Forecast](docs/screenshots/forecast-lab.jpg)<br/>**Forecast Lab**: 12 models, honest back-tests | ![SPC](docs/screenshots/spc.jpg)<br/>**SPC & Quality**: Shewhart, EWMA, CUSUM, Cp/Cpk |
+| ![Assistant](docs/screenshots/decision-assistant.jpg)<br/>**Decision Assistant** with approval gates | ![Research](docs/screenshots/research-lab.jpg)<br/>**Research Lab**: reproducible benchmarks |
+
+<p align="center"><img src="docs/screenshots/mobile-dashboard.jpg" alt="Mobile dashboard" width="260" /><br/><sub>Fully responsive down to 320 px</sub></p>
+
+---
 
 **Made by Md Ibtashamur Rahman**
 
@@ -22,7 +58,7 @@ FactoryMind is a browser-based Industrial & Production Engineering (IPE) decisio
 | Engineering Engines | 22 TypeScript solver modules (`src/engine/`) |
 | Workbench Modules | 20 interactive views (`src/pages/`) |
 | Automated Verification | 118 unit & integration tests across 14 suites |
-| Latest Sync | `main` @ `workspace` (2026-11-25) |
+| Latest Sync | `main` @ `workspace` (2026-11-27) |
 
 <!-- FACTORYMIND:AUTO-STATUS:END -->
 
@@ -61,6 +97,42 @@ FactoryMind is a browser-based Industrial & Production Engineering (IPE) decisio
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["React 19 UI<br/>pages + components"] --> Store["Workspace store<br/>localStorage, versioned, corruption-safe"]
+    UI --> Engines
+    subgraph Engines["Pure TypeScript engines (no DOM)"]
+        IPE["EOQ · EPQ · ROP · ABC"]
+        FC["Forecast · Research benchmark"]
+        MRP["Multi-level MRP"]
+        DES["Discrete-event sim · Queueing"]
+        LB["Line balancing · SPC"]
+        SC["Scenario Studio · Decision Assistant"]
+    end
+    Engines --> Store
+    UI --> Three["Three.js 3D twin<br/>(lazy-loaded)"]
+    UI -. optional .-> API["Express / Vercel function<br/>/api/assistant/explain"]
+    API -. narrates computed dossier only .-> Gemini["Gemini API"]
+```
+
+**Design principles**
+
+- **Engines are pure functions.** No React, no DOM, so each solver is unit-tested in plain Node.
+- **One source of truth.** A single versioned store feeds every module, so a stock change shows up in MRP, the simulator, and the 3D twin.
+- **AI is a narrator, not a calculator.** The assistant answers from deterministic solvers; Gemini only explains the numbers it is given, and mutations need explicit approval.
+- **Heavy code is lazy.** Every page and the Three.js viewport are code-split.
+
+## Deploy
+
+**Vercel (full stack, including the Gemini assistant)**
+
+1. Import the repo in Vercel. `vercel.json` configures the Vite build, the `/api` function, security headers, and asset caching.
+2. *(Optional)* add `GEMINI_API_KEY` in **Settings → Environment Variables**. Without it the assistant runs in deterministic-only mode.
+
+**GitHub Pages (static)**: pushing to `main` runs `.github/workflows/deploy.yml` (lint, tests, build, deploy). AI narration is disabled on static hosting by design.
+
 ## Development & Verification
 
 > **Note on Data Provenance**: The preloaded 17-SKU electromechanical catalog and synthetic demand series are illustrative engineering demo data designed for exploration and validation. Import your own CSV/JSON catalog in **Inventory** or **Settings** for live operational planning.
@@ -81,3 +153,16 @@ bun run readme:update
 # Type-check, static-check, run all unit/integration suites & build production bundle
 bun run verify
 ```
+
+---
+
+## Roadmap
+
+- [ ] Persist workspaces to a cloud database with shareable read-only links
+- [ ] Multi-plant comparison and CSV/Excel import wizards with column mapping
+- [ ] Optimisation add-ons: lot-sizing heuristics (Wagner–Whitin) and job-shop scheduling rules
+- [ ] End-to-end browser tests (Playwright) alongside the engine suites
+
+## License
+
+[MIT](LICENSE) © 2026 Md Ibtashamur Rahman

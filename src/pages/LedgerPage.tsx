@@ -147,12 +147,12 @@ export const LedgerPage: React.FC = () => {
                 return (
                   <div
                     key={t.id}
-                    className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-3 space-y-1.5"
+                    className="rounded-lg border border-slate-200 dark:border-slate-700/55 bg-slate-50/60 dark:bg-[#131d2f] p-3 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className={`font-mono text-[11px] font-semibold ${
-                          t.type === 'in' ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
+                          t.type === 'in' ? 'text-[var(--fm-success)]' : 'text-[var(--fm-warning)]'
                         }`}
                       >
                         {t.type === 'in' ? 'RECEIPT' : 'ISSUE'}
@@ -178,7 +178,7 @@ export const LedgerPage: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-200/70 dark:border-slate-800">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-200/70 dark:border-slate-700/55">
                       {t.note}
                     </p>
                   </div>
@@ -189,7 +189,7 @@ export const LedgerPage: React.FC = () => {
             <div className="hidden md:block overflow-x-auto -mx-4 px-4">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-600 dark:text-slate-300">
+                  <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-600 dark:text-slate-300">
                     <th scope="col" className="pb-2 font-medium">Date</th>
                     <th scope="col" className="pb-2 font-medium">SKU / Item</th>
                     <th scope="col" className="pb-2 font-medium">Type</th>
@@ -211,7 +211,7 @@ export const LedgerPage: React.FC = () => {
                           <span className="font-medium text-slate-900 dark:text-slate-100">{p?.name || 'Removed SKU'}</span>
                         </td>
                         <td className="py-2 pr-3 font-mono">
-                          <span className={t.type === 'in' ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}>
+                          <span className={t.type === 'in' ? 'text-[var(--fm-success)]' : 'text-[var(--fm-warning)]'}>
                             {t.type === 'in' ? 'RECEIPT' : 'ISSUE'}
                           </span>
                         </td>

@@ -372,7 +372,7 @@ export const DecisionLabPage: React.FC = () => {
                           className={`p-2.5 rounded border text-left cursor-pointer ${
                             i === 0
                               ? 'border-emerald-500/60 bg-emerald-50/50 dark:bg-emerald-950/30'
-                              : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                              : 'border-slate-200 dark:border-slate-700/55 hover:bg-slate-50 dark:hover:bg-slate-800/40'
                           }`}
                         >
                           <div className="font-semibold">
@@ -625,7 +625,7 @@ export const DecisionLabPage: React.FC = () => {
                   <div className="overflow-x-auto -mx-4 px-4">
                     <table className="w-full text-xs">
                       <thead>
-                        <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-500">
+                        <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-500">
                           <th className="pb-2 font-medium">Station</th>
                           <th className="pb-2 font-medium text-right">Mean</th>
                           <th className="pb-2 font-medium text-right">Busy</th>
@@ -645,14 +645,14 @@ export const DecisionLabPage: React.FC = () => {
                             <td className="py-2 pr-2">
                               <span className="text-slate-900 dark:text-slate-100">{st.name}</span>
                               {st.isBottleneck && (
-                                <span className="ml-1.5 text-[10px] font-mono text-rose-600 dark:text-rose-400">
+                                <span className="ml-1.5 text-[10px] font-mono text-[var(--fm-critical)]">
                                   BOTTLENECK
                                 </span>
                               )}
                             </td>
                             <td className="py-2 pr-2 text-right font-mono tabular-nums">{fmtNum(st.meanTimeMin, 1)}m</td>
                             <td className="py-2 pr-2 text-right font-mono tabular-nums">{fmtNum(st.busyPct, 1)}%</td>
-                            <td className="py-2 pr-2 text-right font-mono tabular-nums text-amber-600 dark:text-amber-400">
+                            <td className="py-2 pr-2 text-right font-mono tabular-nums text-[var(--fm-warning)]">
                               {fmtNum(st.blockedPct, 1)}%
                             </td>
                             <td className="py-2 pr-2 text-right font-mono tabular-nums text-slate-500">

@@ -198,7 +198,7 @@ export const ProductionPage: React.FC<{
           </Field>
         </div>
 
-        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/50 grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
           <div className="lg:col-span-3">
             <Field label="Planning horizon (days)">
               <Input
@@ -257,10 +257,10 @@ export const ProductionPage: React.FC<{
               return (
                 <div
                   key={r.id}
-                  className="inline-flex items-center gap-2 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 text-xs"
+                  className="inline-flex items-center gap-2 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#19263a] px-2.5 py-1 text-xs"
                 >
                   <span className="font-mono font-medium">{p?.sku || r.componentId}</span>
-                  <span className="font-mono text-emerald-600 dark:text-emerald-400">+{fmtInt(r.qty)}</span>
+                  <span className="font-mono text-[var(--fm-success)]">+{fmtInt(r.qty)}</span>
                   <span className="text-slate-500">in {r.daysFromStart}d</span>
                   <button
                     type="button"
@@ -337,7 +337,7 @@ export const ProductionPage: React.FC<{
 
       {plan.lateOrderWarnings.length > 0 && (
         <Panel title="Schedule feasibility warnings" subtitle="Lead time exceeds remaining window before need date">
-          <ul className="space-y-1.5 text-xs text-rose-600 dark:text-rose-400">
+          <ul className="space-y-1.5 text-xs text-[var(--fm-critical)]">
             {plan.lateOrderWarnings.map((w, idx) => (
               <li key={idx} className="font-mono">
                 • {w.message}
@@ -351,7 +351,7 @@ export const ProductionPage: React.FC<{
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <Panel title="Indented Bill of Materials" subtitle="Multi-level explosion factors & gross needs" className="lg:col-span-5">
           {plan.bomVisual.length > 1 ? (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-700/55 rounded">
               {plan.bomVisual.map((row, idx) => (
                 <div
                   key={`${row.componentId}-${idx}`}
@@ -387,7 +387,7 @@ export const ProductionPage: React.FC<{
                 {plan.plannedOrderReleases.map((r, i) => (
                   <div
                     key={i}
-                    className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/50 p-3 space-y-1.5"
+                    className="rounded-lg border border-slate-200 dark:border-slate-700/55 bg-slate-50/60 dark:bg-[#131d2f] p-3 space-y-1.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">{r.componentName}</span>
@@ -406,7 +406,7 @@ export const ProductionPage: React.FC<{
               <div className="hidden md:block overflow-x-auto -mx-4 px-4">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-600 dark:text-slate-300">
+                    <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-600 dark:text-slate-300">
                       <th scope="col" className="pb-2 font-medium">Component</th>
                       <th scope="col" className="pb-2 font-medium">Bucket</th>
                       <th scope="col" className="pb-2 font-medium">Release date</th>
@@ -464,7 +464,7 @@ export const ProductionPage: React.FC<{
           <div className="overflow-x-auto -mx-4 px-4">
             <table className="w-full text-xs font-mono tabular-nums">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-500 font-sans">
+                <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-500 font-sans">
                   <th className="pb-2 font-medium pr-3">Metric</th>
                   {plan.buckets.map((b) => (
                     <th key={b.index} className="pb-2 font-medium text-right px-2">
@@ -496,7 +496,7 @@ export const ProductionPage: React.FC<{
                     <td
                       key={r.bucketIndex}
                       className={`py-2 px-2 text-right ${
-                        r.netRequirement > 0 ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-slate-400'
+                        r.netRequirement > 0 ? 'text-[var(--fm-warning)] font-semibold' : 'text-slate-400'
                       }`}
                     >
                       {fmtInt(r.netRequirement)}
@@ -506,7 +506,7 @@ export const ProductionPage: React.FC<{
                 <tr>
                   <td className="py-2 pr-3 font-sans text-slate-600 dark:text-slate-300">Planned order receipts</td>
                   {activeComponent.mrpRows.map((r) => (
-                    <td key={r.bucketIndex} className="py-2 px-2 text-right text-emerald-600 dark:text-emerald-400">
+                    <td key={r.bucketIndex} className="py-2 px-2 text-right text-[var(--fm-success)]">
                       {fmtInt(r.plannedOrderReceipt)}
                     </td>
                   ))}

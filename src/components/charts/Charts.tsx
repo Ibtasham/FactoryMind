@@ -33,7 +33,7 @@ interface LineChartProps {
   caption?: string;
 }
 
-const DEFAULT_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4'];
+const DEFAULT_COLORS = ['#3984f7', '#21b58a', '#e9a23b', '#818cf8', '#e35d6a', '#38bdf8'];
 
 export const LineChart: React.FC<LineChartProps> = ({
   labels,
@@ -139,9 +139,9 @@ export const LineChart: React.FC<LineChartProps> = ({
       <figcaption className="sr-only">{summaryText}</figcaption>
 
       {showTable ? (
-        <div className="max-h-60 overflow-auto rounded-md border border-slate-200 dark:border-slate-800">
+        <div className="max-h-60 overflow-auto rounded-md border border-slate-200 dark:border-slate-700/55">
           <table className="w-full text-xs">
-            <thead className="sticky top-0 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+            <thead className="sticky top-0 bg-slate-50 dark:bg-[#19263a] border-b border-slate-200 dark:border-slate-700/55">
               <tr className="text-left text-[11px] text-slate-600 dark:text-slate-300">
                 <th scope="col" className="px-3 py-1.5 font-medium">Period</th>
                 {series.map((s) => (
@@ -465,9 +465,9 @@ export const BarChart: React.FC<BarChartProps> = ({
       <figure className="space-y-2.5">
         <figcaption className="sr-only">{summaryText}</figcaption>
         {showTable ? (
-          <div className="max-h-60 overflow-auto rounded-md border border-slate-200 dark:border-slate-800">
+          <div className="max-h-60 overflow-auto rounded-md border border-slate-200 dark:border-slate-700/55">
             <table className="w-full text-xs">
-              <thead className="sticky top-0 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+              <thead className="sticky top-0 bg-slate-50 dark:bg-[#19263a] border-b border-slate-200 dark:border-slate-700/55">
                 <tr className="text-left text-[11px] text-slate-600 dark:text-slate-300">
                   <th scope="col" className="px-3 py-1.5 font-medium">Category</th>
                   <th scope="col" className="px-3 py-1.5 font-medium text-right">{series[0]?.name || 'Value'}</th>
@@ -557,9 +557,9 @@ export const BarChart: React.FC<BarChartProps> = ({
       <figcaption className="sr-only">{summaryText}</figcaption>
 
       {showTable ? (
-        <div className="max-h-60 overflow-auto rounded-md border border-slate-200 dark:border-slate-800">
+        <div className="max-h-60 overflow-auto rounded-md border border-slate-200 dark:border-slate-700/55">
           <table className="w-full text-xs">
-            <thead className="sticky top-0 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+            <thead className="sticky top-0 bg-slate-50 dark:bg-[#19263a] border-b border-slate-200 dark:border-slate-700/55">
               <tr className="text-left text-[11px] text-slate-600 dark:text-slate-300">
                 <th scope="col" className="px-3 py-1.5 font-medium">Category</th>
                 {series.map((s) => (
@@ -774,9 +774,9 @@ export const ParetoChart: React.FC<ParetoChartProps> = ({
       <figcaption className="sr-only">{summaryText}</figcaption>
 
       {showTable ? (
-        <div className="max-h-60 overflow-auto rounded-md border border-slate-200 dark:border-slate-800">
+        <div className="max-h-60 overflow-auto rounded-md border border-slate-200 dark:border-slate-700/55">
           <table className="w-full text-xs">
-            <thead className="sticky top-0 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+            <thead className="sticky top-0 bg-slate-50 dark:bg-[#19263a] border-b border-slate-200 dark:border-slate-700/55">
               <tr className="text-left text-[11px] text-slate-600 dark:text-slate-300">
                 <th scope="col" className="px-3 py-1.5 font-medium">SKU</th>
                 <th scope="col" className="px-3 py-1.5 font-medium">Class</th>
@@ -968,61 +968,62 @@ export const DonutChart: React.FC<{
   let offset = 0;
 
   return (
-    <figure
-      className="flex flex-col xl:flex-row items-center gap-4"
-      aria-label={`Donut breakdown: ${centerLabel} ${centerValue}`}
-    >
-      <figcaption className="sr-only">
-        {`${centerLabel} ${centerValue}: ${segments
-          .map((s) => `${s.label} ${formatValue(s.value)} (${((s.value / total) * 100).toFixed(0)}%)`)
-          .join(', ')}`}
-      </figcaption>
+    <div className="@container w-full">
+      <figure
+        className="flex flex-col @md:flex-row items-center gap-4 w-full"
+        aria-label={`Donut breakdown: ${centerLabel} ${centerValue}`}
+      >
+        <figcaption className="sr-only">
+          {`${centerLabel} ${centerValue}: ${segments
+            .map((s) => `${s.label} ${formatValue(s.value)} (${((s.value / total) * 100).toFixed(0)}%)`)
+            .join(', ')}`}
+        </figcaption>
 
-      <div className="relative shrink-0 w-[132px] h-[132px]">
-        <svg viewBox="0 0 144 144" className="w-full h-full -rotate-90" aria-hidden="true">
-          <circle
-            cx={72}
-            cy={72}
-            r={r}
-            fill="none"
-            stroke="currentColor"
-            className="text-slate-100 dark:text-slate-800"
-            strokeWidth={16}
-          />
-          {segments.map((seg, idx) => {
-            const len = (Math.max(0, seg.value) / total) * c;
-            const dashArray = `${len} ${c - len}`;
-            const dashOffset = -offset;
-            offset += len;
-            return (
-              <circle
-                key={seg.label}
-                cx={72}
-                cy={72}
-                r={r}
-                fill="none"
-                stroke={seg.color}
-                strokeWidth={activeIdx === idx ? 19 : 16}
-                strokeDasharray={dashArray}
-                strokeDashoffset={dashOffset}
-                className="transition-all cursor-pointer"
-                onMouseEnter={() => setActiveIdx(idx)}
-                onMouseLeave={() => setActiveIdx(null)}
-              />
-            );
-          })}
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-          <span className="text-[10px] uppercase tracking-wider text-slate-600 dark:text-slate-300">
-            {activeIdx != null && segments[activeIdx] ? segments[activeIdx].label.slice(0, 10) : centerLabel}
-          </span>
-          <span className="text-sm font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100">
-            {activeIdx != null && segments[activeIdx] ? formatValue(segments[activeIdx].value) : centerValue}
-          </span>
+        <div className="relative shrink-0 w-[132px] h-[132px]">
+          <svg viewBox="0 0 144 144" className="w-full h-full -rotate-90" aria-hidden="true">
+            <circle
+              cx={72}
+              cy={72}
+              r={r}
+              fill="none"
+              stroke="currentColor"
+              className="text-slate-100 dark:text-slate-800"
+              strokeWidth={16}
+            />
+            {segments.map((seg, idx) => {
+              const len = (Math.max(0, seg.value) / total) * c;
+              const dashArray = `${len} ${c - len}`;
+              const dashOffset = -offset;
+              offset += len;
+              return (
+                <circle
+                  key={seg.label}
+                  cx={72}
+                  cy={72}
+                  r={r}
+                  fill="none"
+                  stroke={seg.color}
+                  strokeWidth={activeIdx === idx ? 19 : 16}
+                  strokeDasharray={dashArray}
+                  strokeDashoffset={dashOffset}
+                  className="transition-all cursor-pointer"
+                  onMouseEnter={() => setActiveIdx(idx)}
+                  onMouseLeave={() => setActiveIdx(null)}
+                />
+              );
+            })}
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+            <span className="text-[10px] uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              {activeIdx != null && segments[activeIdx] ? segments[activeIdx].label.slice(0, 10) : centerLabel}
+            </span>
+            <span className="text-sm font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100">
+              {activeIdx != null && segments[activeIdx] ? formatValue(segments[activeIdx].value) : centerValue}
+            </span>
+          </div>
         </div>
-      </div>
 
-      <div className="flex-1 w-full space-y-1.5">
+        <div className="flex-1 min-w-0 w-full space-y-1.5">
         {segments.map((seg, idx) => {
           const pct = (seg.value / total) * 100;
           return (
@@ -1051,7 +1052,8 @@ export const DonutChart: React.FC<{
             </button>
           );
         })}
-      </div>
-    </figure>
+        </div>
+      </figure>
+    </div>
   );
 };

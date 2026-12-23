@@ -337,7 +337,7 @@ export const AdvisorPage: React.FC<{
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/55 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div>
               <div className="text-slate-500">Cash delta vs saved</div>
               <div className="font-mono tabular-nums font-semibold mt-0.5">
@@ -408,7 +408,7 @@ export const AdvisorPage: React.FC<{
         }
       >
         {visibleFindings.length ? (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-md">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-700/55 rounded-md">
             {visibleFindings.map((f) => {
               const sevDot =
                 f.severity === 'bad'
@@ -463,7 +463,7 @@ export const AdvisorPage: React.FC<{
             This updates each flagged SKU’s target service level to match your floor/ceiling policy band and
             immediately recalculates safety stock and reorder points.
           </p>
-          <div className="border border-slate-200 dark:border-slate-800 rounded divide-y divide-slate-100 dark:divide-slate-800 max-h-48 overflow-y-auto">
+          <div className="border border-slate-200 dark:border-slate-700/55 rounded divide-y divide-slate-100 dark:divide-slate-800 max-h-48 overflow-y-auto">
             {policyFindings.map((f) => (
               <div key={f.id} className="px-3 py-2 flex items-center justify-between">
                 <span className="font-mono">{f.sku}</span>

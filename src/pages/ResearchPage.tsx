@@ -42,14 +42,14 @@ type LeaderboardCohortView = 'evaluated' | 'workspace' | 'synthetic' | 'external
 
 const PROVENANCE_TONE: Record<ResearchProvenanceClass, string> = {
   'illustrative-catalogue': 'text-blue-700 dark:text-blue-400',
-  'user-imported': 'text-emerald-700 dark:text-emerald-400',
-  'synthetic-generated': 'text-amber-700 dark:text-amber-400',
+  'user-imported': 'text-[var(--fm-success)]',
+  'synthetic-generated': 'text-[var(--fm-warning)]',
   'external-dataset': 'text-cyan-700 dark:text-cyan-400',
 };
 
 function heatmapCellClass(wape: number | null | undefined): string {
   if (wape == null || !Number.isFinite(wape)) {
-    return 'bg-slate-50 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400';
+    return 'bg-slate-50 dark:bg-[#19263a] text-slate-500 dark:text-slate-400';
   }
   if (wape <= 5) {
     return 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 font-semibold';
@@ -323,7 +323,7 @@ export const ResearchPage: React.FC = () => {
         </div>
 
         {/* Toggle rows for model parameters & external empirical series */}
-        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/50 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
@@ -353,7 +353,7 @@ export const ResearchPage: React.FC = () => {
         </div>
 
         {showAdvancedParams && (
-          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/50 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
             <Field label="MA Window (w)">
               <Input type="number" min="2" max="12" value={config.maWindow} onChange={(e) => updateConfig('maWindow', Number(e.target.value))} />
             </Field>
@@ -382,7 +382,7 @@ export const ResearchPage: React.FC = () => {
         )}
 
         {showExternalDrawer && (
-          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
+          <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/50 space-y-3">
             <div className="text-xs text-slate-600 dark:text-slate-300">
               FactoryMind ships zero external empirical datasets by default. Add session-only external CSV demand observations here to benchmark them alongside or separately from workspace and synthetic cohorts.
             </div>
@@ -413,7 +413,7 @@ export const ResearchPage: React.FC = () => {
             </div>
             {extError && <ErrorBanner title="Invalid external series input" message={extError} />}
             {externalSeries.length > 0 && (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-700/55 rounded-lg">
                 {externalSeries.map((ext) => (
                   <div key={ext.id} className="flex items-center justify-between gap-3 px-3 py-2 text-xs">
                     <div className="min-w-0">
@@ -427,7 +427,7 @@ export const ResearchPage: React.FC = () => {
                       type="button"
                       onClick={() => setExternalSeries((prev) => prev.filter((x) => x.id !== ext.id))}
                       aria-label={`Remove external series ${ext.label}`}
-                      className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 hover:underline cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 text-[var(--fm-critical)] hover:underline cursor-pointer shrink-0"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Remove
                     </button>
@@ -499,7 +499,7 @@ export const ResearchPage: React.FC = () => {
       {/* Dataset Provenance & Causal Leakage Audit Ribbon (Zero Pill Capsules) */}
       <section
         aria-label="Dataset provenance and causal leakage audit"
-        className="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 px-4 py-3 text-xs space-y-2"
+        className="rounded-xl border border-slate-200/90 dark:border-slate-700/50 bg-white dark:bg-[#19263a] px-4 py-3 text-xs space-y-2"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div>
@@ -557,11 +557,11 @@ export const ResearchPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-700/50 flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span
               className={`inline-flex items-center gap-1 font-semibold ${
-                leakageAudit.passed ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'
+                leakageAudit.passed ? 'text-[var(--fm-success)]' : 'text-[var(--fm-critical)]'
               }`}
             >
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -577,7 +577,7 @@ export const ResearchPage: React.FC = () => {
             </span>
           </div>
           {benchmark.excludedSeries.length > 0 && (
-            <span className="text-amber-700 dark:text-amber-400 font-medium">
+            <span className="text-[var(--fm-warning)] font-medium">
               Excluded (&lt;{config.minSeriesLength} pts): {benchmark.excludedSeries.map((e) => e.label).join(', ')}
             </span>
           )}
@@ -685,7 +685,7 @@ export const ResearchPage: React.FC = () => {
                           className={`rounded-lg border p-3 text-xs space-y-2 ${
                             i === 0
                               ? 'border-emerald-300/80 dark:border-emerald-800/80 bg-emerald-50/40 dark:bg-emerald-950/20'
-                              : 'border-slate-200 dark:border-slate-800'
+                              : 'border-slate-200 dark:border-slate-700/55'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
@@ -722,7 +722,7 @@ export const ResearchPage: React.FC = () => {
                     <div className="hidden md:block overflow-x-auto -mx-4 px-4">
                       <table className="w-full text-xs">
                         <thead>
-                          <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-600 dark:text-slate-300">
+                          <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-600 dark:text-slate-300">
                             <th scope="col" className="pb-2 font-medium">#</th>
                             <th scope="col" className="pb-2 font-medium">Method</th>
                             <th scope="col" className="pb-2 font-medium text-right">
@@ -758,7 +758,7 @@ export const ResearchPage: React.FC = () => {
                                 {r.degradedSeriesCount > 0 && (
                                   <span
                                     title={`Degraded to additive variant on ${r.degradedSeriesCount} series with zero/non-positive demand`}
-                                    className="ml-1.5 text-[10px] font-mono text-amber-700 dark:text-amber-400"
+                                    className="ml-1.5 text-[10px] font-mono text-[var(--fm-warning)]"
                                   >
                                     (add-fallback ×{r.degradedSeriesCount})
                                   </span>
@@ -840,7 +840,7 @@ export const ResearchPage: React.FC = () => {
                   <div className="overflow-x-auto -mx-4 px-4">
                     <table className="w-full text-xs border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-600 dark:text-slate-300">
+                        <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-600 dark:text-slate-300">
                           <th scope="col" className="pb-2 pr-3 font-medium">Method</th>
                           {benchmark.leaderboardWorkspace.length > 0 && (
                             <th scope="col" className="pb-2 px-2 font-medium text-right whitespace-nowrap">
@@ -949,7 +949,7 @@ export const ResearchPage: React.FC = () => {
                   </div>
                 }
               >
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs pb-3 border-b border-slate-100 dark:border-slate-800/80">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs pb-3 border-b border-slate-100 dark:border-slate-700/50">
                   <div>
                     <div className="text-[11px] text-slate-600 dark:text-slate-300">Provenance</div>
                     <div className={`font-semibold ${PROVENANCE_TONE[activeSeriesResult.series.provenanceClass]}`}>
@@ -976,7 +976,7 @@ export const ResearchPage: React.FC = () => {
                   </div>
                   <div>
                     <div className="text-[11px] text-slate-600 dark:text-slate-300">Best method</div>
-                    <div className="font-semibold text-emerald-700 dark:text-emerald-400">
+                    <div className="font-semibold text-[var(--fm-success)]">
                       {activeSeriesResult.bestMethodName || '—'}
                     </div>
                   </div>
@@ -1062,7 +1062,7 @@ export const ResearchPage: React.FC = () => {
                 <div className="overflow-x-auto -mx-4 px-4">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-600 dark:text-slate-300">
+                      <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-600 dark:text-slate-300">
                         <th scope="col" className="pb-2 font-medium">Rank</th>
                         <th scope="col" className="pb-2 font-medium">Method</th>
                         <th scope="col" className="pb-2 font-medium text-right">WAPE</th>
@@ -1112,7 +1112,7 @@ export const ResearchPage: React.FC = () => {
                             </td>
                             <td className="py-2 text-right font-mono text-[11px] text-slate-600 dark:text-slate-300 whitespace-nowrap">
                               {m.degradedVariant ? (
-                                <span className="text-amber-700 dark:text-amber-400">Additive fallback</span>
+                                <span className="text-[var(--fm-warning)]">Additive fallback</span>
                               ) : (
                                 m.lastModelTag
                               )}
@@ -1131,7 +1131,7 @@ export const ResearchPage: React.FC = () => {
               >
                 <div className="max-h-64 overflow-auto -mx-4 px-4">
                   <table className="w-full text-xs">
-                    <thead className="sticky top-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+                    <thead className="sticky top-0 bg-white dark:bg-[#19263a] border-b border-slate-200 dark:border-slate-700/55">
                       <tr className="text-left text-[11px] text-slate-600 dark:text-slate-300">
                         <th scope="col" className="pb-2 font-medium">Origin</th>
                         <th scope="col" className="pb-2 font-medium">Train Slice</th>
@@ -1159,7 +1159,7 @@ export const ResearchPage: React.FC = () => {
                             {o.trainNaiveMae != null ? fmtNum(o.trainNaiveMae, 2) : '—'}
                           </td>
                           <td className="py-1.5 pr-3 text-right">{o.testActual.map((v) => fmtNum(v, 0)).join(', ')}</td>
-                          <td className="py-1.5 text-right text-emerald-700 dark:text-emerald-400">
+                          <td className="py-1.5 text-right text-[var(--fm-success)]">
                             {o.bestPred.map((v) => (v != null ? fmtNum(v, 1) : '—')).join(', ')}
                           </td>
                         </tr>
@@ -1184,15 +1184,15 @@ export const ResearchPage: React.FC = () => {
               {FORECAST_METRIC_DOCS.map((m) => (
                 <article
                   key={m.id}
-                  className="rounded-lg border border-slate-200 dark:border-slate-800 p-3.5 space-y-1.5"
+                  className="rounded-lg border border-slate-200 dark:border-slate-700/55 p-3.5 space-y-1.5"
                 >
                   <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">{m.name}</div>
-                  <div className="font-mono text-[11px] bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 rounded px-2.5 py-1.5 text-[var(--accent)] overflow-x-auto">
+                  <div className="font-mono text-[11px] bg-slate-50 dark:bg-[#101827] border border-slate-200/80 dark:border-slate-700/55 rounded px-2.5 py-1.5 text-[var(--accent)] overflow-x-auto">
                     {m.formula}
                   </div>
                   <div className="text-[11px] font-mono text-slate-600 dark:text-slate-300">Units: {m.units}</div>
                   <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">{m.interpretation}</p>
-                  <p className="text-[11px] text-amber-700 dark:text-amber-400 leading-relaxed">
+                  <p className="text-[11px] text-[var(--fm-warning)] leading-relaxed">
                     Caveat: {m.caveats}
                   </p>
                 </article>
@@ -1225,13 +1225,13 @@ export const ResearchPage: React.FC = () => {
               {filteredAlgorithmDocs.map((algo) => (
                 <article
                   key={algo.shortKey}
-                  className="rounded-lg border border-slate-200 dark:border-slate-800 p-3.5 space-y-1.5"
+                  className="rounded-lg border border-slate-200 dark:border-slate-700/55 p-3.5 space-y-1.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100">{algo.name}</h3>
                     <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300">{algo.family}</span>
                   </div>
-                  <div className="font-mono text-[11px] bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 overflow-x-auto">
+                  <div className="font-mono text-[11px] bg-slate-50 dark:bg-[#101827] border border-slate-200/80 dark:border-slate-700/55 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 overflow-x-auto">
                     {algo.formula}
                   </div>
                   <div className="text-xs text-slate-700 dark:text-slate-200 space-y-1">
@@ -1244,7 +1244,7 @@ export const ResearchPage: React.FC = () => {
                     <div>
                       <span className="font-medium text-slate-900 dark:text-slate-100">Best suited for:</span> {algo.bestFor}
                     </div>
-                    <div className="text-amber-700 dark:text-amber-400">
+                    <div className="text-[var(--fm-warning)]">
                       <span className="font-medium">Limitation:</span> {algo.limitations}
                     </div>
                   </div>

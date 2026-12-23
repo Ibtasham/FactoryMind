@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Compass, Copy, Download, Printer } from 'lucide-react';
+import { Compass, Copy, Download, Printer, Zap } from 'lucide-react';
 import { RouteId } from '../components/layout/AppShell';
 import { Button, downloadFile } from '../components/ui/Primitives';
 import { briefHeadline, briefIssue, briefModel, briefParagraph, briefText } from '../engine/advisor';
@@ -35,6 +35,9 @@ export const BriefPage: React.FC<{ onNavigate: (r: RouteId) => void }> = ({ onNa
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="secondary" onClick={() => onNavigate('energy')}>
+            <Zap className="h-3.5 w-3.5" /> Energy &amp; Carbon
+          </Button>
           <Button size="sm" variant="secondary" onClick={() => onNavigate('advisor')}>
             <Compass className="h-3.5 w-3.5" /> Adjust policy in Advisor
           </Button>
@@ -144,6 +147,15 @@ export const BriefPage: React.FC<{ onNavigate: (r: RouteId) => void }> = ({ onNa
           {model.remaining > 0 && (
             <p className="text-xs text-slate-500">+ {fmtInt(model.remaining)} additional findings audited in Advisor.</p>
           )}
+        </section>
+
+        <section className="pt-4 border-t border-slate-200 space-y-1.5 text-xs text-slate-700">
+          <h3 className="text-[11px] font-mono uppercase tracking-wider text-slate-500">
+            Sustainability &amp; SDG 9 Alignment
+          </h3>
+          <p className="leading-relaxed">
+            FactoryMind advances <strong>UN SDG 9</strong> (Targets 9.3 &amp; 9.4) by equipping SME manufacturers with zero-hardware inventory economics, deterministic discrete-event simulation, and energy-intensity analytics from existing spreadsheets and utility meter logs. Use the Energy &amp; Carbon module to generate interval kWh/unit and CO₂e disclosures for pilot audits.
+          </p>
         </section>
 
         <footer className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500 font-mono">

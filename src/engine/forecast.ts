@@ -1018,7 +1018,7 @@ export function generateDemandDataset(
   const n = Math.max(6, Number(opts.n) || 36);
   const base = Number(opts.base) || 120;
   const noise = Number(opts.noise) || 9;
-  const rng = mulberry32Fc(opts.seed || 42);
+  const rng = mulberry32Fc(opts.seed ?? 42);
   const history = new Array<number>(n);
 
   switch (pattern) {

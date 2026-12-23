@@ -258,7 +258,7 @@ export const OneForAllPage: React.FC<{
   return (
     <div className="space-y-5">
       {/* Unified One-for-All Command Header */}
-      <section className="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-gradient-to-br from-white via-white to-slate-50/90 dark:from-slate-900 dark:via-slate-900/95 dark:to-slate-950 p-4 sm:p-5 shadow-xs">
+      <section className="rounded-xl border border-slate-200/90 dark:border-slate-700/50 bg-gradient-to-br from-white via-white to-slate-50/90 dark:from-slate-900 dark:via-slate-900/95 dark:to-slate-950 p-4 sm:p-5 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent)] font-semibold">
@@ -296,7 +296,7 @@ export const OneForAllPage: React.FC<{
           </div>
         </div>
 
-        <div className="mt-4 pt-4 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-4 pt-4 border-t border-slate-200/80 dark:border-slate-700/50 flex flex-wrap items-center justify-between gap-3">
           <SegmentedControl
             value={focus}
             onChange={(v) => setFocus(v as SuiteFocus)}
@@ -415,7 +415,7 @@ export const OneForAllPage: React.FC<{
                   </div>
                 )}
 
-                <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg">
+                <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-700/55 rounded-lg">
                   {reportSnapshot.production.assemblies.length === 0 ? (
                     <div className="px-3 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
                       No BOM assemblies defined in the current workspace.
@@ -437,8 +437,8 @@ export const OneForAllPage: React.FC<{
                             <div
                               className={`font-mono text-xs font-semibold ${
                                 ready
-                                  ? 'text-emerald-600 dark:text-emerald-400'
-                                  : 'text-amber-600 dark:text-amber-400'
+                                  ? 'text-[var(--fm-success)]'
+                                  : 'text-[var(--fm-warning)]'
                               }`}
                             >
                               {ready ? 'Ready' : `${asm.shortageCount} short`}
@@ -475,7 +475,7 @@ export const OneForAllPage: React.FC<{
               <div className="overflow-x-auto -mx-4 px-4">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-500">
+                    <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-500">
                       <th className="pb-2 font-medium">SKU</th>
                       <th className="pb-2 font-medium">Status</th>
                       <th className="pb-2 font-medium text-right">Stock / ROP</th>
@@ -539,7 +539,7 @@ export const OneForAllPage: React.FC<{
                   aria-label="Select SKU for quick EOQ analysis"
                   value={activeEoqRow.p.id}
                   onChange={(e) => setSelectedEoqId(e.target.value)}
-                  className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
+                  className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101827] px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
                 >
                   {rows.map(({ p }) => (
                     <option key={p.id} value={p.id}>
@@ -549,25 +549,25 @@ export const OneForAllPage: React.FC<{
                 </select>
 
                 <div className="grid grid-cols-2 gap-2.5 text-xs">
-                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-2.5">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-700/55 p-2.5">
                     <div className="text-[11px] text-slate-500">Wilson EOQ (Q*)</div>
                     <div className="font-mono text-base font-semibold mt-0.5">
                       {fmtInt(activeEoqRow.m.eoq.Q)} {activeEoqRow.p.unit}
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-2.5">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-700/55 p-2.5">
                     <div className="text-[11px] text-slate-500">Reorder Point (ROP)</div>
                     <div className="font-mono text-base font-semibold mt-0.5">
                       {fmtInt(activeEoqRow.m.rop)} {activeEoqRow.p.unit}
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-2.5">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-700/55 p-2.5">
                     <div className="text-[11px] text-slate-500">Safety Stock / Cover</div>
                     <div className="font-mono text-sm font-medium mt-0.5">
                       {fmtInt(activeEoqRow.m.safetyStock)} · {fmtCover(activeEoqRow.m.monthsOfCover)}
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-2.5">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-700/55 p-2.5">
                     <div className="text-[11px] text-slate-500">Class A Capital Share</div>
                     <div className="font-mono text-sm font-medium mt-0.5">
                       {fmtNum(abcStats.A.usagePct, 0)}% ({abcStats.A.count} SKUs)
@@ -575,7 +575,7 @@ export const OneForAllPage: React.FC<{
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-700/55 flex items-center justify-between text-xs">
                   <span className="text-slate-500">
                     Advisor findings: <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{advisor.findings.length}</span> ({fmtMoney(advisor.totals.parkedCash)} parked cash)
                   </span>
@@ -596,7 +596,7 @@ export const OneForAllPage: React.FC<{
       {/* Analytics, Line Balancing, SPC & Direct Exports Lane */}
       {showAnalytics && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 p-4 shadow-xs flex flex-col justify-between gap-3">
+          <div className="rounded-xl border border-slate-200/90 dark:border-slate-700/50 bg-white dark:bg-[#19263a] p-4 shadow-xs flex flex-col justify-between gap-3">
             <div>
               <div className="flex items-center justify-between text-xs text-slate-500">
                 <span className="flex items-center gap-1.5 font-medium">
@@ -613,14 +613,14 @@ export const OneForAllPage: React.FC<{
               <div className="mt-2 text-lg font-semibold font-mono text-slate-900 dark:text-white">
                 {forecastQuick.bestName}
               </div>
-              <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+              <div className="text-xs font-mono text-[var(--fm-success)] mt-0.5">
                 {fmtNum(forecastQuick.mape, 1)}% seasonal backtest MAPE
               </div>
             </div>
             <div className="text-[11px] text-slate-500">12-method comparator &amp; Croston/SBA</div>
           </div>
 
-          <div className="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 p-4 shadow-xs flex flex-col justify-between gap-3">
+          <div className="rounded-xl border border-slate-200/90 dark:border-slate-700/50 bg-white dark:bg-[#19263a] p-4 shadow-xs flex flex-col justify-between gap-3">
             <div>
               <div className="flex items-center justify-between text-xs text-slate-500">
                 <span className="flex items-center gap-1.5 font-medium">
@@ -637,14 +637,14 @@ export const OneForAllPage: React.FC<{
               <div className="mt-2 text-lg font-semibold font-mono text-slate-900 dark:text-white">
                 {lineBalSummary.bestStations} Stations
               </div>
-              <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+              <div className="text-xs font-mono text-[var(--fm-success)] mt-0.5">
                 {lineBalSummary.efficiencyPct}% line efficiency ({lineBalance.benchmarkKey})
               </div>
             </div>
             <div className="text-[11px] text-slate-500">RPW, LCR, K&amp;W, COMSOAL &amp; Exact</div>
           </div>
 
-          <div className="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 p-4 shadow-xs flex flex-col justify-between gap-3">
+          <div className="rounded-xl border border-slate-200/90 dark:border-slate-700/50 bg-white dark:bg-[#19263a] p-4 shadow-xs flex flex-col justify-between gap-3">
             <div>
               <div className="flex items-center justify-between text-xs text-slate-500">
                 <span className="flex items-center gap-1.5 font-medium">
@@ -661,14 +661,14 @@ export const OneForAllPage: React.FC<{
               <div className="mt-2 text-lg font-semibold font-mono text-slate-900 dark:text-white">
                 Cpk {fmtNum(spcQuick.cap?.Cpk ?? 0, 2)}
               </div>
-              <div className="text-xs font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
+              <div className="text-xs font-mono text-[var(--fm-success)] mt-0.5">
                 {spcQuick.oocCount} out-of-control subgroup(s)
               </div>
             </div>
             <div className="text-[11px] text-slate-500">X̄/R, Cp/Cpk, EWMA &amp; CUSUM</div>
           </div>
 
-          <div className="rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900/85 p-4 shadow-xs flex flex-col justify-between gap-3">
+          <div className="rounded-xl border border-slate-200/90 dark:border-slate-700/50 bg-white dark:bg-[#19263a] p-4 shadow-xs flex flex-col justify-between gap-3">
             <div>
               <div className="flex items-center justify-between text-xs text-slate-500">
                 <span className="flex items-center gap-1.5 font-medium">
@@ -735,7 +735,7 @@ export const OneForAllPage: React.FC<{
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id)}
-                className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors cursor-pointer"
+                className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700/55 px-3 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2 truncate">
                   <Icon className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />

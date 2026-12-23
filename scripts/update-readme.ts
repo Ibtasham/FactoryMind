@@ -88,6 +88,11 @@ function main() {
     updated = `${current.trimEnd()}\n\n${section}\n`;
   }
 
+  updated = updated.replace(
+    /https:\/\/img\.shields\.io\/badge\/tests-\d+%20passing-10b981/g,
+    `https://img.shields.io/badge/tests-${testCount}%20passing-10b981`
+  );
+
   if (updated !== current) {
     fs.writeFileSync(README_PATH, updated, 'utf8');
     console.log(`Updated README.md (${engineFiles.length} engines, ${pageFiles.length} pages, ${testCount} tests).`);

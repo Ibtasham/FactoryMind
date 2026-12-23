@@ -359,7 +359,7 @@ export const Models3DPage: React.FC<{
                   className={`flex items-center gap-2.5 px-3 py-2 rounded-lg border text-left transition-all cursor-pointer ${
                     active
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-slate-900 dark:text-white shadow-xs'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
+                      : 'border-slate-200 dark:border-slate-700/55 bg-slate-50/70 dark:bg-[#131d2f] text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   <Box
@@ -380,7 +380,7 @@ export const Models3DPage: React.FC<{
         ) : (
           <div className="space-y-3">
             {/* Before vs After Scenario Bar & Playback Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 px-3 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-700/55 bg-slate-50/70 dark:bg-[#131d2f] px-3 py-2.5">
               <div className="flex flex-wrap items-center gap-2 min-w-0">
                 <Button
                   size="sm"
@@ -462,7 +462,7 @@ export const Models3DPage: React.FC<{
                     className={`px-2.5 py-1 cursor-pointer transition-colors ${
                       compareView === 'baseline'
                         ? 'bg-[var(--accent)] text-white'
-                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        : 'bg-white dark:bg-[#19263a] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     Before (Baseline)
@@ -474,7 +474,7 @@ export const Models3DPage: React.FC<{
                     className={`px-2.5 py-1 cursor-pointer transition-colors ${
                       compareView === 'scenario'
                         ? 'bg-[var(--accent)] text-white'
-                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        : 'bg-white dark:bg-[#19263a] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     After Scenario
@@ -491,7 +491,7 @@ export const Models3DPage: React.FC<{
                     setSelectedScenarioId(e.target.value);
                     setCompareView('scenario');
                   }}
-                  className="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs text-slate-800 dark:text-slate-200"
+                  className="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#19263a] px-2.5 py-1 text-xs text-slate-800 dark:text-slate-200"
                 >
                   {scenarioOptions.map((sc) => (
                     <option key={sc.id} value={sc.id}>
@@ -587,7 +587,7 @@ export const Models3DPage: React.FC<{
           />
 
           {/* Consistent 9-State Visual Indicator Legend + Data Provenance Disclosure */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-3 space-y-2.5">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-700/55 bg-white dark:bg-[#19263a] p-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
               <span className="font-semibold text-slate-700 dark:text-slate-200">
                 9-State Visual Indicator Legend (Synced across 3D &amp; 2D Twin)
@@ -661,7 +661,7 @@ export const Models3DPage: React.FC<{
               {selectedStation && (
                 <div
                   data-testid="twin-station-inspector"
-                  className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 space-y-2.5"
+                  className="rounded-lg border border-slate-200 dark:border-slate-700/55 bg-slate-50/70 dark:bg-[#131d2f] p-3 space-y-2.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div>
@@ -685,7 +685,7 @@ export const Models3DPage: React.FC<{
                     Source: {selectedStation.provenance} (No fake PLC stream)
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-800 text-xs">
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-700/55 text-xs">
                     <div>
                       <div className="text-[11px] text-slate-500">Asset Utilization</div>
                       <div className="font-mono tabular-nums font-semibold">
@@ -716,7 +716,7 @@ export const Models3DPage: React.FC<{
                   </div>
 
                   {activeSnapshot.orders.length > 0 && (
-                    <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800 space-y-1">
+                    <div className="pt-2 border-t border-slate-200/80 dark:border-slate-700/55 space-y-1">
                       <div className="text-[11px] font-medium text-slate-500">
                         Active DES Production Orders
                       </div>
@@ -742,7 +742,7 @@ export const Models3DPage: React.FC<{
               {!selectedStation && inspectedProduct && inspectedMetrics && (
                 <div
                   data-testid="twin-sku-inspector"
-                  className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3 space-y-2.5"
+                  className="rounded-lg border border-slate-200 dark:border-slate-700/55 bg-slate-50/70 dark:bg-[#131d2f] p-3 space-y-2.5"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
@@ -768,7 +768,7 @@ export const Models3DPage: React.FC<{
                     Source: {inspectedBin?.provenance || 'WORKSPACE_CATALOG'}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-800 text-xs">
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-700/55 text-xs">
                     <div>
                       <div className="text-[11px] text-slate-500">
                         {compareView === 'scenario' ? 'Sim Stock / ROP' : 'On hand / ROP'}
@@ -800,7 +800,7 @@ export const Models3DPage: React.FC<{
 
                   {/* Component Parent Relationships (Used In Assemblies) */}
                   {inspectedBin && inspectedBin.usedInAssemblies.length > 0 && (
-                    <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800 space-y-1.5">
+                    <div className="pt-2 border-t border-slate-200/80 dark:border-slate-700/55 space-y-1.5">
                       <div className="text-[11px] font-medium text-slate-500">
                         BOM Component Relationships (Used In)
                       </div>
@@ -817,7 +817,7 @@ export const Models3DPage: React.FC<{
                                 setExplodeAmount(0.85);
                               }
                             }}
-                            className="px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-mono text-[var(--accent)] hover:border-[var(--accent)] cursor-pointer"
+                            className="px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#19263a] text-[11px] font-mono text-[var(--accent)] hover:border-[var(--accent)] cursor-pointer"
                           >
                             {parentSku} ↗
                           </button>
@@ -864,7 +864,7 @@ export const Models3DPage: React.FC<{
                     </span>
                   </div>
 
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg max-h-[260px] overflow-y-auto">
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-700/55 rounded-lg max-h-[260px] overflow-y-auto">
                     {spec.parts.map((part) => {
                       const isSelected = selectedPart?.partId === part.partId;
                       const compProd = productBySku.get(part.sku);
@@ -920,7 +920,7 @@ export const Models3DPage: React.FC<{
                   </div>
 
                   {/* Quick Assembly Explode Shortcuts */}
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-700/55">
                     <span className="text-[11px] text-slate-500 flex items-center gap-1.5">
                       <SlidersHorizontal className="h-3 w-3" /> Quick Explode View
                     </span>
@@ -937,7 +937,7 @@ export const Models3DPage: React.FC<{
               ) : (
                 <div className="space-y-3">
                   {/* Before vs After Scenario Summary Card */}
-                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-2.5 space-y-1.5 text-xs">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-700/55 p-2.5 space-y-1.5 text-xs">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                         <Activity className="h-3.5 w-3.5 text-[var(--accent)]" />
@@ -966,7 +966,7 @@ export const Models3DPage: React.FC<{
                         Simulation Lab
                       </button>
                     </div>
-                    <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg max-h-[175px] overflow-y-auto">
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-700/55 rounded-lg max-h-[175px] overflow-y-auto">
                       {activeSnapshot.stations.map((st) => {
                         const ind = VISUAL_INDICATOR_SPECS[st.machineState];
                         return (
@@ -1011,7 +1011,7 @@ export const Models3DPage: React.FC<{
                       </span>
                       <span className="font-mono">R1–R3 · Bay</span>
                     </div>
-                    <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg max-h-[155px] overflow-y-auto">
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-700/55 rounded-lg max-h-[155px] overflow-y-auto">
                       {activeSnapshot.rackBins.slice(0, 18).map((bin) => {
                         const ind = VISUAL_INDICATOR_SPECS[bin.visualStatus];
                         return (
@@ -1049,7 +1049,7 @@ export const Models3DPage: React.FC<{
           </Panel>
 
           {/* Integrated Engineering Navigation Card */}
-          <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="rounded-lg border border-slate-200 dark:border-slate-700/55 bg-white dark:bg-[#19263a] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 min-w-0">
               <Cpu className="h-4 w-4 text-[var(--accent)] shrink-0" />
               <span>Run full multi-module scenarios for {assemblySku}</span>

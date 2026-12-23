@@ -34,7 +34,7 @@ class ViewportErrorBoundary extends Component<ViewportBoundaryProps, ViewportBou
         : 'h-[300px] sm:h-[420px] lg:h-[560px] max-h-[75vh] min-h-[240px]';
       return (
         <div
-          className={`relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#0b1120] ${heightCls} ${p.className || ''}`}
+          className={`relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700/55 bg-slate-100 dark:bg-[#0b1120] ${heightCls} ${p.className || ''}`}
         >
           <DigitalTwin2DFallback
             mode={p.mode}
@@ -71,7 +71,7 @@ export const LazyFactory3DViewport: React.FC<LazyFactory3DViewportProps> = (prop
           <div
             role="status"
             aria-live="polite"
-            className={`w-full ${heightCls} rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/80 flex items-center justify-center text-xs text-slate-600 dark:text-slate-300 font-mono`}
+            className={`w-full ${heightCls} rounded-xl border border-slate-200 dark:border-slate-700/55 bg-slate-100 dark:bg-[#19263a] flex items-center justify-center text-xs text-slate-600 dark:text-slate-300 font-mono`}
           >
             Loading 3D Digital Twin engine…
           </div>

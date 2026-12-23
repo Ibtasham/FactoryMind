@@ -92,6 +92,8 @@ export const DecisionAssistantPanel: React.FC<{
   const [approvedActionIds, setApprovedActionIds] = useState<Record<string, boolean>>({});
   const [traceExpanded, setTraceExpanded] = useState<boolean>(true);
   const [autoAiSynthesis, setAutoAiSynthesis] = useState<boolean>(false);
+  const [aiConsent, setAiConsent] = useState<boolean>(false);
+  const [anonymizeSkus, setAnonymizeSkus] = useState<boolean>(true);
 
   const [backendStatus, setBackendStatus] = useState<GeminiStatusPayload | null>(null);
   const [statusLoading, setStatusLoading] = useState<boolean>(true);
@@ -198,17 +200,40 @@ export const DecisionAssistantPanel: React.FC<{
         return;
       }
 
+      if (!aiConsent) {
+        setAiByResponseId((prev) => ({
+          ...prev,
+          [resp.id]: {
+            status: 'error',
+            message: 'Enable the data-sharing consent toggle above before sending this summary to Gemini. Deterministic outputs remain active.',
+          },
+        }));
+        return;
+      }
+
       setAiByResponseId((prev) => ({
         ...prev,
         [resp.id]: { status: 'loading' },
       }));
       try {
+        const rawDossier = resp.groundingDossier;
+        const dossierToSend = anonymizeSkus
+          ? {
+              ...rawDossier,
+              focusedSku: rawDossier.focusedSku ? 'SKU-REDACTED' : null,
+              activeAssemblySku: rawDossier.activeAssemblySku ? 'ASM-REDACTED' : null,
+              facts: (rawDossier.facts || []).map((f) => ({
+                ...f,
+                label: f.label.replace(/\b[A-Z]{2,5}-[A-Z0-9-]{2,12}\b/g, 'SKU-REF'),
+              })),
+            }
+          : rawDossier;
         const httpRes = await fetch(`${import.meta.env.BASE_URL}api/assistant/explain`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             question: resp.question,
-            groundingDossier: resp.groundingDossier,
+            groundingDossier: dossierToSend,
           }),
         });
         const ct = httpRes.headers.get('content-type') || '';
@@ -363,7 +388,7 @@ export const DecisionAssistantPanel: React.FC<{
         actions={
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--fm-success)] shrink-0" />
               Deterministic Engines Authoritative
             </span>
             <span aria-hidden="true" className="hidden sm:inline text-slate-300 dark:text-slate-700">
@@ -401,7 +426,7 @@ export const DecisionAssistantPanel: React.FC<{
                 id="da-focus-sku"
                 value={focusedSku}
                 onChange={(e) => setFocusedSku(e.target.value)}
-                className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
+                className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101827] px-2.5 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
               >
                 <option value="">Auto-detect from query / top urgency</option>
                 {products.map((p) => (
@@ -425,7 +450,7 @@ export const DecisionAssistantPanel: React.FC<{
                 value={questionInput}
                 onChange={(e) => setQuestionInput(e.target.value)}
                 placeholder="e.g., What would happen if supplier lead time increased by 20%?"
-                className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
+                className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101827] px-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
               />
             </div>
 
@@ -446,7 +471,7 @@ export const DecisionAssistantPanel: React.FC<{
                   className={`px-2.5 py-1.5 rounded-md border text-[11px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     activeResponse?.question === starter.question
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                      : 'border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      : 'border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-[#131d2f] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   {starter.label}
@@ -455,15 +480,41 @@ export const DecisionAssistantPanel: React.FC<{
             </div>
 
             {backendStatus?.geminiConfigured && (
-              <label className="inline-flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400 cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  checked={autoAiSynthesis}
-                  onChange={(e) => setAutoAiSynthesis(e.target.checked)}
-                  className="rounded border-slate-300 accent-[var(--accent)]"
-                />
-                <span>Auto-synthesize with Gemini</span>
-              </label>
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 dark:text-slate-300">
+                <label className="inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={aiConsent}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setAiConsent(next);
+                      if (!next) setAutoAiSynthesis(false);
+                    }}
+                    className="rounded border-slate-300 accent-[var(--accent)]"
+                  />
+                  <span>Consent to send computed summary to Gemini</span>
+                </label>
+                <label className="inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+                  <input
+                    type="checkbox"
+                    checked={anonymizeSkus}
+                    onChange={(e) => setAnonymizeSkus(e.target.checked)}
+                    className="rounded border-slate-300 accent-[var(--accent)]"
+                  />
+                  <span>Anonymize SKU codes</span>
+                </label>
+                {aiConsent && (
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={autoAiSynthesis}
+                      onChange={(e) => setAutoAiSynthesis(e.target.checked)}
+                      className="rounded border-slate-300 accent-[var(--accent)]"
+                    />
+                    <span>Auto-synthesize</span>
+                  </label>
+                )}
+              </div>
             )}
           </div>
         </form>
@@ -573,8 +624,8 @@ export const DecisionAssistantPanel: React.FC<{
 
                 {/* Optional Server-Side Gemini Narrative Synthesis (Positioned Directly Under Computed Findings) */}
                 {activeAiState.status !== 'idle' && (
-                  <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
+                  <div className="rounded-lg border border-slate-200 dark:border-slate-700/55 bg-slate-50/70 dark:bg-[#131d2f] p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-700/55 pb-2.5">
                       <div>
                         <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                           AI Executive Narrative Synthesis (Grounded on Computed Facts)
@@ -649,7 +700,7 @@ export const DecisionAssistantPanel: React.FC<{
                           </div>
                         </div>
 
-                        <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <div className="pt-2 border-t border-slate-200/70 dark:border-slate-700/55 flex flex-wrap items-center justify-between gap-2">
                           <div>
                             <span className="font-semibold text-slate-900 dark:text-white">
                               Recommended Next Step:{' '}
@@ -666,7 +717,7 @@ export const DecisionAssistantPanel: React.FC<{
                                 key={i}
                                 type="button"
                                 onClick={() => submitQuestion(fq)}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[var(--accent)] text-[11px] text-slate-700 dark:text-slate-300 cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#19263a] hover:border-[var(--accent)] text-[11px] text-slate-700 dark:text-slate-300 cursor-pointer"
                               >
                                 <span>{fq}</span>
                                 <ArrowRight className="h-3 w-3" />
@@ -685,10 +736,10 @@ export const DecisionAssistantPanel: React.FC<{
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
                       Verified Metrics &amp; Source Attribution
                     </div>
-                    <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+                    <div className="overflow-x-auto border border-slate-200 dark:border-slate-700/55 rounded-lg">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
-                          <tr className="bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+                          <tr className="bg-slate-50 dark:bg-[#131d2f] border-b border-slate-200 dark:border-slate-700/55 text-[11px] text-slate-500 dark:text-slate-400">
                             <th className="py-2 px-3 font-medium">Metric</th>
                             <th className="py-2 px-3 font-medium whitespace-nowrap">Computed Value</th>
                             <th className="py-2 px-3 font-medium whitespace-nowrap">Context / Unit</th>
@@ -731,10 +782,10 @@ export const DecisionAssistantPanel: React.FC<{
                         <span className="text-[11px] text-slate-500 dark:text-slate-400">{tbl.caption}</span>
                       )}
                     </div>
-                    <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+                    <div className="overflow-x-auto border border-slate-200 dark:border-slate-700/55 rounded-lg">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
-                          <tr className="bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
+                          <tr className="bg-slate-50 dark:bg-[#131d2f] border-b border-slate-200 dark:border-slate-700/55 text-[11px] text-slate-500 dark:text-slate-400">
                             {tbl.columns.map((col, cIdx) => (
                               <th key={cIdx} className="py-2 px-3 font-medium whitespace-nowrap">
                                 {col}
@@ -766,7 +817,7 @@ export const DecisionAssistantPanel: React.FC<{
                 ))}
 
                 {/* Transparent Reasoning & Assumptions Trace */}
-                <div className="border-t border-slate-100 dark:border-slate-800 pt-3">
+                <div className="border-t border-slate-100 dark:border-slate-700/55 pt-3">
                   <button
                     type="button"
                     aria-expanded={traceExpanded}
@@ -807,7 +858,7 @@ export const DecisionAssistantPanel: React.FC<{
 
                 {/* User Approval Gate for Proposed Operational Actions */}
                 {activeResponse.proposedActions.length > 0 && (
-                  <div className="border-t border-slate-200 dark:border-slate-800 pt-4 space-y-3">
+                  <div className="border-t border-slate-200 dark:border-slate-700/55 pt-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <h3 className="text-xs font-semibold text-slate-900 dark:text-slate-100">
@@ -825,7 +876,7 @@ export const DecisionAssistantPanel: React.FC<{
                         return (
                           <div
                             key={act.id}
-                            className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3.5 space-y-3"
+                            className="rounded-lg border border-slate-200 dark:border-slate-700/55 bg-slate-50/70 dark:bg-[#131d2f] p-3.5 space-y-3"
                           >
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                               <div className="space-y-0.5">
@@ -854,10 +905,10 @@ export const DecisionAssistantPanel: React.FC<{
                             </div>
 
                             {act.previewDiff.length > 0 && (
-                              <div className="overflow-x-auto border border-slate-200/80 dark:border-slate-800 rounded bg-white dark:bg-slate-900/70">
+                              <div className="overflow-x-auto border border-slate-200/80 dark:border-slate-700/55 rounded bg-white dark:bg-[#19263a]">
                                 <table className="w-full text-left text-[11px]">
                                   <thead>
-                                    <tr className="border-b border-slate-100 dark:border-slate-800 text-slate-500">
+                                    <tr className="border-b border-slate-100 dark:border-slate-700/55 text-slate-500">
                                       <th className="py-1.5 px-2.5 font-medium">Target</th>
                                       <th className="py-1.5 px-2.5 font-medium">Parameter</th>
                                       <th className="py-1.5 px-2.5 font-medium">Current</th>
@@ -892,7 +943,7 @@ export const DecisionAssistantPanel: React.FC<{
 
                 {/* Deep Links to Underlying Engineering Workbenches */}
                 {activeResponse.navLinks.length > 0 && (
-                  <div className="border-t border-slate-100 dark:border-slate-800 pt-3 flex flex-wrap items-center gap-2">
+                  <div className="border-t border-slate-100 dark:border-slate-700/55 pt-3 flex flex-wrap items-center gap-2">
                     <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1">
                       Inspect supporting modules:
                     </span>

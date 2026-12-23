@@ -1099,7 +1099,7 @@ export const Factory3DViewport: React.FC<Factory3DViewportProps> = React.memo(({
   return (
     <div
       ref={wrapperRef}
-      className={`relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#0b1120] ${
+      className={`relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700/55 bg-slate-100 dark:bg-[#0b1120] ${
         compact
           ? 'h-[240px] sm:h-[300px]'
           : 'h-[300px] sm:h-[420px] lg:h-[560px] max-h-[75vh] min-h-[240px]'
@@ -1131,7 +1131,7 @@ export const Factory3DViewport: React.FC<Factory3DViewportProps> = React.memo(({
 
       {/* Top-left crisp telemetry HUD (no backdrop-blur over WebGL) */}
       <div className="pointer-events-none absolute top-2.5 sm:top-3 left-2.5 sm:left-3 right-2.5 sm:right-3 flex items-start justify-between gap-2">
-        <div className="rounded-lg border border-slate-300/70 dark:border-slate-700/80 bg-white/95 dark:bg-slate-900/95 px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-sm max-w-[calc(100%-0.5rem)] sm:max-w-md">
+        <div className="rounded-lg border border-slate-300/70 dark:border-slate-700/80 bg-white/95 dark:bg-[#19263a] px-2.5 py-1.5 sm:px-3 sm:py-2 shadow-sm max-w-[calc(100%-0.5rem)] sm:max-w-md">
           <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-slate-600 dark:text-slate-300">
             <Layers className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
             <span className="truncate">
@@ -1163,12 +1163,12 @@ export const Factory3DViewport: React.FC<Factory3DViewportProps> = React.memo(({
           <button
             type="button"
             onClick={() => setDockCollapsed(false)}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-slate-300/80 dark:border-slate-700/80 bg-white/95 dark:bg-slate-900/95 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-md hover:border-[var(--accent)] cursor-pointer"
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-lg border border-slate-300/80 dark:border-slate-700/80 bg-white/95 dark:bg-[#19263a] px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 shadow-md hover:border-[var(--accent)] cursor-pointer"
           >
             <ChevronUp className="h-3.5 w-3.5" /> Show Twin Controls
           </button>
         ) : (
-          <div className="pointer-events-auto w-full max-w-4xl rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/95 dark:bg-slate-900/95 px-2 sm:px-3 py-1.5 sm:py-2 shadow-lg overflow-x-auto">
+          <div className="pointer-events-auto w-full max-w-4xl rounded-xl border border-slate-300/80 dark:border-slate-700/80 bg-white/95 dark:bg-[#19263a] px-2 sm:px-3 py-1.5 sm:py-2 shadow-lg overflow-x-auto">
             <div className="flex flex-nowrap sm:flex-wrap items-center justify-between gap-2 min-w-max sm:min-w-0">
               {/* Explode BOM Slider (Assembly Mode) */}
               {mode === 'assembly' && onExplodeChange && (

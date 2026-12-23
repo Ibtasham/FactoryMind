@@ -154,7 +154,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', settings.theme === 'dark');
-    root.setAttribute('data-accent', settings.accent || 'emerald');
+    root.setAttribute('data-accent', settings.accent || 'blue');
     const osReduced =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&

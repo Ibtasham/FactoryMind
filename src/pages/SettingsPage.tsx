@@ -185,7 +185,7 @@ export const SettingsPage: React.FC<{
           className="rounded-lg border border-amber-300/80 dark:border-amber-800/80 bg-amber-50/70 dark:bg-amber-950/35 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
         >
           <div className="flex items-start gap-2.5 min-w-0">
-            <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <AlertTriangle className="h-4 w-4 text-[var(--fm-warning)] shrink-0 mt-0.5" />
             <div>
               <div className="text-xs font-semibold text-amber-900 dark:text-amber-200">
                 Browser localStorage quota reached (~{Math.round(storageHealth.estimatedBytes / 1024)} KB)
@@ -221,7 +221,7 @@ export const SettingsPage: React.FC<{
             />
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-700/55">
             <div>
               <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">Accent palette</div>
               <div className="text-xs text-slate-600 dark:text-slate-300">Primary focus color across charts, active navigation, and controls</div>
@@ -249,7 +249,7 @@ export const SettingsPage: React.FC<{
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-700/55">
             <div>
               <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">Reduce motion</div>
               <div className="text-xs text-slate-600 dark:text-slate-300">Disables interface transitions (also honors OS reduced-motion setting)</div>

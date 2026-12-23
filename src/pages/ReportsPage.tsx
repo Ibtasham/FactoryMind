@@ -46,7 +46,7 @@ export const ReportsPage: React.FC<{
   onOpenProduct?: (p: Product) => void;
   onMoveStock?: (p: Product, type: 'in' | 'out') => void;
 }> = ({ onNavigate, onOpenProduct, onMoveStock }) => {
-  const { products, settings, summary, categories: storeCategories, lineBalance, pushToast } = useStore();
+  const { products, settings, summary, categories: storeCategories, lineBalance, datasetProvenance, pushToast } = useStore();
 
   const [tab, setTab] = useState<ReportTab>('overview');
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
@@ -194,8 +194,8 @@ export const ReportsPage: React.FC<{
     return {
       labels: top.map((c) => c.category.slice(0, 12)),
       series: [
-        { name: 'Stock value', data: top.map((c) => Math.round(c.stockValue)), color: '#2563eb' },
-        { name: 'Annual usage / 10', data: top.map((c) => Math.round(c.usageValue / 10)), color: '#10b981' },
+        { name: 'Stock value', data: top.map((c) => Math.round(c.stockValue)), color: '#3984f7' },
+        { name: 'Annual usage / 10', data: top.map((c) => Math.round(c.usageValue / 10)), color: '#21b58a' },
       ],
     };
   }, [snapshot.categories]);
@@ -208,8 +208,8 @@ export const ReportsPage: React.FC<{
       counts[r.abcClass]++;
     });
     return [
-      { label: `Class A (${counts.A} SKUs)`, value: sums.A, color: '#2563eb' },
-      { label: `Class B (${counts.B} SKUs)`, value: sums.B, color: '#10b981' },
+      { label: `Class A (${counts.A} SKUs)`, value: sums.A, color: '#3984f7' },
+      { label: `Class B (${counts.B} SKUs)`, value: sums.B, color: '#21b58a' },
       { label: `Class C (${counts.C} SKUs)`, value: sums.C, color: '#64748b' },
     ];
   }, [snapshot.inventory.rows]);
@@ -225,6 +225,10 @@ export const ReportsPage: React.FC<{
 
   return (
     <div className="space-y-4">
+      <div className="rounded-[10px] border border-[var(--fm-warning)]/30 bg-[var(--fm-warning-soft)] px-4 py-2.5 text-xs text-[var(--fm-text-secondary)] no-print">
+        <strong className="text-[var(--fm-text)]">Actual vs. Simulated Distinction:</strong>{' '}
+        Inventory balances and ledger events reflect your active workspace ({datasetProvenance.label}). EOQ/ROP savings, MRP projections, forecast bands, and DES outcomes are deterministic <em>model calculations</em> — not audited real-world savings. Pair this report with <strong>Energy &amp; Carbon</strong> exports for SDG 9 disclosures.
+      </div>
       {/* Export Toolbar & Section Controls */}
       <Panel
         className="no-print"
@@ -320,7 +324,7 @@ export const ReportsPage: React.FC<{
         </div>
 
         {/* Section Checkboxes for PDF Export + Tab Switcher */}
-        <div className="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-700/50 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 dark:text-slate-300">
             <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">PDF sections:</span>
             {[
@@ -438,7 +442,7 @@ export const ReportsPage: React.FC<{
               <div className="overflow-x-auto -mx-4 px-4">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-500">
+                    <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-500">
                       <th className="pb-2 font-medium">SKU</th>
                       <th className="pb-2 font-medium">Description</th>
                       <th className="pb-2 font-medium">ABC</th>
@@ -508,7 +512,7 @@ export const ReportsPage: React.FC<{
             <div className="overflow-x-auto -mx-4 px-4">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-500">
+                  <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-500">
                     <th className="pb-2 font-medium">Category</th>
                     <th className="pb-2 font-medium text-right">SKUs</th>
                     <th className="pb-2 font-medium text-right">Alerts</th>
@@ -523,7 +527,7 @@ export const ReportsPage: React.FC<{
                     <tr key={c.category}>
                       <td className="py-2 font-medium text-slate-900 dark:text-slate-100">{c.category}</td>
                       <td className="py-2 text-right font-mono tabular-nums">{c.skuCount}</td>
-                      <td className="py-2 text-right font-mono tabular-nums text-amber-600 dark:text-amber-400">
+                      <td className="py-2 text-right font-mono tabular-nums text-[var(--fm-warning)]">
                         {c.actionCount}
                       </td>
                       <td className="py-2 text-right font-mono tabular-nums">{fmtMoney(c.stockValue)}</td>
@@ -564,7 +568,7 @@ export const ReportsPage: React.FC<{
               <div className="overflow-x-auto -mx-4 px-4">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-500">
+                    <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-500">
                       <th className="pb-2 pr-3 font-medium">Assembly</th>
                       <th className="pb-2 pr-3 font-medium text-right">BOM lines</th>
                       <th className="pb-2 pr-3 font-medium text-right">Unit BOM cost</th>
@@ -606,8 +610,8 @@ export const ReportsPage: React.FC<{
                           <td
                             className={`py-2 pr-3 text-right font-mono tabular-nums font-semibold ${
                               a.buildableNow >= buildQty
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-amber-600 dark:text-amber-400'
+                                ? 'text-[var(--fm-success)]'
+                                : 'text-[var(--fm-warning)]'
                             }`}
                           >
                             {fmtInt(a.buildableNow)} {a.product.unit}
@@ -619,14 +623,14 @@ export const ReportsPage: React.FC<{
                           <td className="py-2 pr-3 text-right font-mono tabular-nums">{fmtMoney(a.netReqSpend)}</td>
                           <td className="py-2 pr-3 text-right font-mono tabular-nums">
                             {a.shortageCount > 0 ? (
-                              <span className="text-rose-600 dark:text-rose-400 font-semibold">{a.shortageCount}</span>
+                              <span className="text-[var(--fm-critical)] font-semibold">{a.shortageCount}</span>
                             ) : (
                               '0'
                             )}
                           </td>
                           <td className="py-2 text-right font-mono tabular-nums">
                             {a.lateOrderCount > 0 ? (
-                              <span className="text-amber-600 dark:text-amber-400 font-semibold">{a.lateOrderCount}</span>
+                              <span className="text-[var(--fm-warning)] font-semibold">{a.lateOrderCount}</span>
                             ) : (
                               '0'
                             )}
@@ -651,7 +655,7 @@ export const ReportsPage: React.FC<{
                 <div className="overflow-x-auto -mx-4 px-4">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-500">
+                      <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-500">
                         <th className="pb-2 font-medium">Component</th>
                         <th className="pb-2 font-medium text-center">Lvl</th>
                         <th className="pb-2 font-medium text-right">On hand</th>
@@ -674,7 +678,7 @@ export const ReportsPage: React.FC<{
                           <td className="py-1.5 text-right font-mono tabular-nums">{fmtInt(c.totalGross)}</td>
                           <td
                             className={`py-1.5 text-right font-mono tabular-nums font-semibold ${
-                              c.totalNetRequirement > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500'
+                              c.totalNetRequirement > 0 ? 'text-[var(--fm-warning)]' : 'text-slate-500'
                             }`}
                           >
                             {fmtInt(c.totalNetRequirement)}
@@ -706,7 +710,7 @@ export const ReportsPage: React.FC<{
               <div className="overflow-x-auto -mx-4 px-4">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-500">
+                    <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-500">
                       <th className="pb-2 font-medium">Algorithm</th>
                       <th className="pb-2 font-medium text-right">Stations</th>
                       <th className="pb-2 font-medium text-right">Efficiency</th>
@@ -721,7 +725,7 @@ export const ReportsPage: React.FC<{
                         <tr key={c.algorithm} className={isBest ? 'bg-emerald-50/50 dark:bg-emerald-950/25 font-medium' : ''}>
                           <td className="py-2 pr-3 text-slate-900 dark:text-slate-100">{c.label}</td>
                           <td className="py-2 pr-3 text-right font-mono tabular-nums">{c.stationCount ?? '—'}</td>
-                          <td className="py-2 pr-3 text-right font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+                          <td className="py-2 pr-3 text-right font-mono tabular-nums text-[var(--fm-success)]">
                             {c.efficiency != null ? `${fmtNum(c.efficiency, 1)}%` : '—'}
                           </td>
                           <td className="py-2 pr-3 text-right font-mono tabular-nums">
@@ -754,7 +758,7 @@ export const ReportsPage: React.FC<{
                   value={skuSearch}
                   onChange={(e) => setSkuSearch(e.target.value)}
                   placeholder="Filter SKU, name, A/B/C..."
-                  className="pl-8 pr-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
+                  className="pl-8 pr-3 py-1.5 text-xs rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#101827] text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
                 />
               </div>
               <Button size="sm" variant="secondary" onClick={() => handleExportCsv('inventory')} className="whitespace-nowrap shrink-0">
@@ -767,7 +771,7 @@ export const ReportsPage: React.FC<{
             <div className="overflow-x-auto -mx-4 px-4">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-left text-[11px] text-slate-500">
+                  <tr className="border-b border-slate-200 dark:border-slate-700/55 text-left text-[11px] text-slate-500">
                     <th className="pb-2 font-medium" aria-sort={sortBy === 'sku' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
                       <button type="button" onClick={() => toggleSort('sku')} className="hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer">
                         SKU {sortBy === 'sku' ? (sortDir === 'asc' ? '↑' : '↓') : ''}
