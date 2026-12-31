@@ -251,6 +251,10 @@ function isPeakHour(hour: number, peakStart: number, peakEnd: number): boolean {
   return hour >= peakStart || hour < peakEnd;
 }
 
+function finiteOr(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
 export function analyzeEnergyReadings(
   readings: EnergyReading[],
   config: Partial<EnergyConfig> = {}
@@ -290,15 +294,18 @@ export function analyzeEnergyReadings(
     };
   }
 
-  const emissionFactor = Math.max(0, Number(config.emissionFactorKgPerKwh ?? 0.475));
-  const offPeakRate = Math.max(0, Number(config.offPeakRatePerKwh ?? 0.09));
-  const peakRate = Math.max(0, Number(config.peakRatePerKwh ?? 0.17));
-  const demandCharge = Math.max(0, Number(config.demandChargePerKw ?? 12.5));
-  const peakStart = Math.max(0, Math.min(23, Math.floor(Number(config.peakStartHour ?? 9))));
-  const peakEnd = Math.max(1, Math.min(24, Math.floor(Number(config.peakEndHour ?? 18))));
-  const shiftPct = Math.max(0, Math.min(50, Number(config.shiftablePeakPct ?? 15))) / 100;
-  const offPeakCarbonMult = Math.max(0.1, Math.min(1.5, Number(config.offPeakCarbonMultiplier ?? 0.88)));
-  const intervalHours = Math.max(0.05, Number(config.intervalHours ?? 1.0));
+  // Runtime callers may pass non-finite values despite the TypeScript interface
+  // (for example, an empty or malformed numeric control). Fall back per field so
+  // one invalid setting cannot poison every downstream metric with NaN.
+  const emissionFactor = Math.max(0, finiteOr(config.emissionFactorKgPerKwh, 0.475));
+  const offPeakRate = Math.max(0, finiteOr(config.offPeakRatePerKwh, 0.09));
+  const peakRate = Math.max(0, finiteOr(config.peakRatePerKwh, 0.17));
+  const demandCharge = Math.max(0, finiteOr(config.demandChargePerKw, 12.5));
+  const peakStart = Math.max(0, Math.min(23, Math.floor(finiteOr(config.peakStartHour, 9))));
+  const peakEnd = Math.max(1, Math.min(24, Math.floor(finiteOr(config.peakEndHour, 18))));
+  const shiftPct = Math.max(0, Math.min(50, finiteOr(config.shiftablePeakPct, 15))) / 100;
+  const offPeakCarbonMult = Math.max(0.1, Math.min(1.5, finiteOr(config.offPeakCarbonMultiplier, 0.88)));
+  const intervalHours = Math.max(0.05, finiteOr(config.intervalHours, 1.0));
 
   let totalKwh = 0;
   let peakKwh = 0;
