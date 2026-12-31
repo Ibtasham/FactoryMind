@@ -58,6 +58,39 @@ test('Energy engine rejects empty reading arrays cleanly', () => {
   assert.equal(empty.readingCount, 0);
 });
 
+test('Energy engine falls back safely when runtime config contains NaN or Infinity', () => {
+  const readings = [
+    { tsLabel: '08:00', hourOfDay: 8, kwh: 40, unitsProduced: 20, asset: 'Line A', loadTier: 'medium' as const },
+    { tsLabel: '10:00', hourOfDay: 10, kwh: 80, unitsProduced: 35, asset: 'Line B', loadTier: 'peak' as const },
+  ];
+
+  const expected = analyzeEnergyReadings(readings);
+  const actual = analyzeEnergyReadings(readings, {
+    emissionFactorKgPerKwh: Number.NaN,
+    offPeakRatePerKwh: Number.POSITIVE_INFINITY,
+    peakRatePerKwh: Number.NaN,
+    demandChargePerKw: Number.NEGATIVE_INFINITY,
+    peakStartHour: Number.NaN,
+    peakEndHour: Number.POSITIVE_INFINITY,
+    shiftablePeakPct: Number.NaN,
+    offPeakCarbonMultiplier: Number.NaN,
+    intervalHours: Number.POSITIVE_INFINITY,
+  });
+
+  assert.deepEqual(actual, expected);
+  for (const value of [
+    actual.totalKwh,
+    actual.peakKw,
+    actual.avgKw,
+    actual.totalCo2Kg,
+    actual.totalCost,
+    actual.projectedTotalSavings,
+    actual.projectedCo2AvoidedKg,
+  ]) {
+    assert.ok(Number.isFinite(value), `Expected finite energy metric, received ${value}`);
+  }
+});
+
 test('Math regressions: quantityDiscount upper bound, spcDrift null target, bucket POQ, seed=0, large Erlang-C, Helgeson-Birnie RPW', () => {
   // 1. quantityDiscount upper-tier eoqFeasible check
   const qd = quantityDiscount({
