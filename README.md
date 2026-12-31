@@ -166,3 +166,13 @@ bun run verify
 ## License
 
 [MIT](LICENSE) © 2026 Md Ibtashamur Rahman
+
+## Contributing
+
+Contributions are welcome. Please read the [contributor guide](CONTRIBUTING.md) before opening a pull request. Bug reports and feature proposals can be submitted using the repository's issue templates.
+
+Every pull request is checked by the [continuous integration workflow](.github/workflows/ci.yml), which runs the type checks, test suite, and production build.
+
+## Security
+
+Please review the [security policy](SECURITY.md) for responsible vulnerability reporting. Do not publish credentials, private datasets, or exploitable vulnerability details in public issues.
