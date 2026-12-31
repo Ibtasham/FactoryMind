@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest an improvement to FactoryMind.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Explain the engineering or user problem first. A proposed implementation is helpful but not required.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What limitation or workflow problem are you encountering?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior you would like to see.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What workarounds or alternative approaches have you considered?
+    validations:
+      required: false
+  - type: textarea
+    id: engineering
+    attributes:
+      label: Engineering context
+      description: Relevant equations, units, assumptions, references, or sample data (synthetic or anonymized only).
+    validations:
+      required: false

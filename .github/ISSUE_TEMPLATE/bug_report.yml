@@ -1,0 +1,51 @@
+name: Bug report
+description: Report a reproducible defect in FactoryMind.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search existing issues first. Do not include API keys, private datasets, or personal information.
+  - type: input
+    id: module
+    attributes:
+      label: Affected module
+      description: Which page, solver, or workflow is affected?
+      placeholder: "e.g. Forecast Lab, MRP, Digital Twin"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser/OS and whether you used the live demo or local development.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Provide the smallest sequence that reproduces the problem.
+      placeholder: "1. Open ...\n2. Enter ...\n3. Observe ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots, sample inputs, or error messages
+      description: Remove confidential or identifying information before sharing.
+    validations:
+      required: false
